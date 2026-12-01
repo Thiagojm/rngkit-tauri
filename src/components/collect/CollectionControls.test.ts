@@ -88,6 +88,22 @@ describe('Session configuration validation', () => {
     },
   );
 
+  it('shows a failed message exactly once', () => {
+    appState.applyScenario('failed');
+    render(CollectPage);
+    expect(
+      screen.getAllByText('The selected source became unavailable.'),
+    ).toHaveLength(1);
+  });
+
+  it('keeps metric values on one line', () => {
+    appState.applyScenario('collecting');
+    render(CollectPage);
+    expect(screen.getByText('00:00:12').className).toContain(
+      'whitespace-nowrap',
+    );
+  });
+
   it('places terminal actions in Session', () => {
     appState.applyScenario('completed');
     render(CollectPage);
@@ -98,5 +114,51 @@ describe('Session configuration validation', () => {
     expect(
       session.getByRole('button', { name: copy.startAnother }),
     ).toBeTruthy();
+  });
+});
+
+describe('Session lock note', () => {
+  it.each([
+    ['collecting', copy.sessionLocked.collecting],
+    ['stopping', copy.sessionLocked.stopping],
+  ] as const)('describes every locked control while %s', (scenario, text) => {
+    appState.applyScenario(scenario);
+    render(CollectPage);
+
+    const notes = screen.getAllByText(text);
+    expect(notes).toHaveLength(1);
+    const noteId = notes[0].id;
+    expect(noteId).toBe('session-lock-note');
+    for (const name of [
+      copy.refreshSources,
+      copy.chooseFolder,
+      copy.openWorkingFolder,
+    ]) {
+      const button = screen.getByRole('button', { name });
+      expect(button).toHaveProperty('disabled', true);
+      expect(button.getAttribute('aria-describedby')).toBe(noteId);
+    }
+    expect(
+      screen.getByLabelText(copy.sampleBits).getAttribute('aria-describedby'),
+    ).toBe(noteId);
+    expect(
+      screen
+        .getByRole('group', { name: copy.entropySource })
+        .getAttribute('aria-describedby'),
+    ).toBe(noteId);
+  });
+
+  it('shows no lock note when ready', () => {
+    appState.applyScenario('ready');
+    render(CollectPage);
+    expect(screen.queryByText(copy.sessionLocked.collecting)).toBeNull();
+  });
+
+  it('uses the neutral stop variant for Stop', () => {
+    appState.applyScenario('collecting');
+    render(CollectPage);
+    expect(screen.getByRole('button', { name: copy.stop }).className).toContain(
+      'bg-action-stop',
+    );
   });
 });

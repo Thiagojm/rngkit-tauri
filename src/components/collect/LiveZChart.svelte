@@ -1,12 +1,16 @@
 <script lang="ts">
   import 'uplot/dist/uPlot.min.css';
-  import { createChartAdapter } from '../../chart/uplot-adapter';
+  import {
+    createChartAdapter,
+    type ViewportMode,
+  } from '../../chart/uplot-adapter';
   import { copy } from '../../copy';
   import { appState } from '../../state/app-state.svelte';
   import Button from '../ui/Button.svelte';
 
   let host: HTMLDivElement | undefined = $state();
   let following = $state(false);
+  let mode = $state<ViewportMode>('full');
 
   const collection = $derived(appState.snapshot.collection);
   const collectionActive = $derived(
@@ -22,8 +26,9 @@
       refPlus: copy.chart.refPlus,
       refMinus: copy.chart.refMinus,
     },
-    onViewportStateChange: (nextFollowing) => {
+    onViewportStateChange: (nextFollowing, nextMode) => {
       following = nextFollowing;
+      mode = nextMode;
     },
   });
 
@@ -33,6 +38,15 @@
   });
   const pointCount = $derived(chartSnapshot.pointCount);
   const empty = $derived(pointCount === 0);
+  const viewportPhrase = $derived(
+    collectionActive
+      ? following
+        ? copy.chart.following
+        : copy.chart.paused
+      : mode === 'full'
+        ? copy.chart.wholeSession
+        : copy.chart.zoomed,
+  );
 
   $effect(() => {
     const target = host;
@@ -65,7 +79,7 @@
 </script>
 
 <section
-  class="flex min-w-0 flex-col gap-2 rounded-md border border-border bg-surface-muted p-3"
+  class="flex min-w-0 flex-col gap-2 @[52rem]/collect:rounded-md @[52rem]/collect:border @[52rem]/collect:border-border @[52rem]/collect:bg-surface-muted @[52rem]/collect:p-3"
   aria-labelledby="live-z-heading"
 >
   <div class="flex flex-wrap items-start gap-3">
@@ -78,11 +92,11 @@
   </div>
 
   <div
-    class="relative min-h-[18rem] min-w-0 rounded-sm border border-border bg-surface p-2 @[36rem]:min-h-[20rem] @[36rem]:h-[min(42vh,30rem)]"
+    class="relative min-h-[18rem] min-w-0 rounded-sm border border-border bg-surface px-0.5 py-1 @[32rem]/monitor:min-h-[20rem] @[32rem]/monitor:h-[min(42vh,30rem)] @[52rem]/collect:p-2"
   >
     <div
       bind:this={host}
-      class="live-z-chart h-full min-h-[17rem] w-full min-w-0 @[36rem]:min-h-[19rem]"
+      class="live-z-chart h-full min-h-[17rem] w-full min-w-0 @[32rem]/monitor:min-h-[19rem]"
       data-testid="live-z-chart"
       role="img"
       aria-label={copy.chart.caption}
@@ -123,10 +137,11 @@
       {copy.chart.refMinus}
     </li>
   </ul>
-  <p class="text-sm text-text-muted" data-testid="chart-point-count">
-    {copy.chart.retainedPoints}: {pointCount}
-    · {following ? copy.chart.following : copy.chart.paused}
-  </p>
+  {#if !empty}
+    <p class="text-sm text-text-muted" data-testid="chart-point-count">
+      {copy.chart.retainedPoints}: {pointCount} · {viewportPhrase}
+    </p>
+  {/if}
 </section>
 
 <style>
