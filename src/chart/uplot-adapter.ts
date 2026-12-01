@@ -364,7 +364,7 @@ export function createChartAdapter(options: ChartAdapterOptions): ChartAdapter {
       class: 'live-z-uplot',
       legend: { show: false },
       // Leave room for the centered final tick in long sessions.
-      padding: [null, 26, null, null],
+      padding: [null, 28, null, null],
       cursor: {
         drag: { x: true, y: true, setScale: true },
         bind: { dblclick: () => null },
