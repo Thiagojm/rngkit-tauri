@@ -47,8 +47,8 @@ Execution state:
   wide with a 16 px scrollbar, the 1M tick fits, and all five metrics fit.
   Combine switches at 60rem, stacks timestamps, and preserves Remove focus.
   Frontend unit 150/150 and e2e 27/27.
-- Next action: user native `npm run tauri dev` smoke at the minimum window;
-  record the result only as reported.
+- The user reported on 2026-12-01 that native `tauri dev` of 08df606 ran and looked OK.
+- Next action: PR review and merge into `main`.
 
 ## Goal and scope
 

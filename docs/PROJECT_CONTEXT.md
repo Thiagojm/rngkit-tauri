@@ -91,7 +91,8 @@ Published app HEAD `a505141` pins reachable `rngkit-core`
   Reports names/replace, Combine cards/table), plus the locked Rust/MSRV and
   no-bundle suite. Follow-up Edge tests cover a 16 px scrollbar at 800x600,
   the 1M axis tick, all five metrics, and Combine with fractional timestamps
-  and focus preserved on resize. Native `tauri dev` smoke is pending.
+  and focus preserved on resize. The user reported on 2026-12-01 that native `tauri dev` of 08df606 ran and looked OK
+  (general check, not a per-flow acceptance).
 - **Remaining:** other artifact open/folder actions, additional hardware,
   native 100k/1M chart interaction, scaling/screen-reader sampling, NSIS
   uninstall/session-data preservation, signing, and publishing a GitHub

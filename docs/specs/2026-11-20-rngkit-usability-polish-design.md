@@ -2,7 +2,7 @@
 
 **Status:** Implemented 2026-11-23 (approved 2026-11-20 with the recommended
 answers to section 8). Execution state lives in
-`docs/plans/2026-11-20-rngkit-usability-polish-plan.md`; native smoke pending.
+`docs/plans/2026-11-20-rngkit-usability-polish-plan.md`; user native smoke reported OK 2026-12-01.
 
 **Date:** 2026-11-20
 

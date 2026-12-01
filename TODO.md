@@ -4,7 +4,8 @@
 
 - Usability polish (2026-11-23): Collect/chart, Reports file names,
   step-ordered Combine, and plain wording. Browser and locked suites passed,
-  including scrollbar and focus regressions. Native smoke is pending.
+  including scrollbar and focus regressions. User native `tauri dev` smoke
+  reported OK on 2026-12-01.
 - Windows NSIS configuration uses `downloadBootstrapper` instead of embedded
   offline WebView2 (2026-09-21); internet is needed when WebView2 is missing.
   Locked local build passed: 8223459 bytes, 96.3% smaller. 7-Zip integrity and
@@ -32,10 +33,6 @@
 
 ## Next steps
 
-0. Native `npm run tauri dev` smoke of the 2026-11-23 usability polish at the
-   minimum window (PseudoRNG collect/stop, Reports preview and generate,
-   Combine two CSVs); plan state lives in
-   `docs/plans/2026-11-20-rngkit-usability-polish-plan.md`.
 1. Validate the smaller NSIS installer setup with WebView2
    present and missing (online), plus offline setup with WebView2 already present
    and Help kit access as a standard user. Decide cleanup of old
