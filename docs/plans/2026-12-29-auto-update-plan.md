@@ -23,7 +23,9 @@
   the final test, then merge and release. Startup notice, update, reopening, and
   offline start passed. Both GitHub secrets exist.
 - **Pending:** updating on Linux and from a real GitHub release, never run.
-- **Next action:** install 0.2.0 by hand, then prove the update with the next
+- **Installed:** 0.2.0 on Windows over a removed 0.1.0; its check against GitHub
+  reported the latest version, with preferences and recordings unchanged.
+- **Next action:** install 0.2.0 on Ubuntu, then prove the update with the next
   release.
 
 ## Goal and out of scope

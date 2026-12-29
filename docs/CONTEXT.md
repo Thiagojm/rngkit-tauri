@@ -44,7 +44,7 @@ v0.2.0 is the first version with the updater; its [plan](plans/2026-12-29-auto-u
 
 ## Next
 
-1. The user installs 0.2.0 by hand on Windows and Ubuntu; the next release is the first real update.
+1. The user installs 0.2.0 by hand on Ubuntu (Windows is done); the next release is the first real update.
 2. Redesign the front end to be prettier and friendlier (needs design).
 
 Pending tests:
