@@ -10,13 +10,13 @@
 
 use std::collections::HashSet;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use rngkit_lib::collection::{CollectionHandle, VecSender};
 use rngkit_lib::coordinator::AppCoordinator;
 use rngkit_lib::discovery::LiveDiscovery;
-use rngkit_lib::dto::{CollectionEventDto, CollectionState, SourceCandidateDto};
+use rngkit_lib::dto::{AppStateDto, CollectionEventDto, CollectionState, SourceCandidateDto};
 use rngkit_recording::{ManifestStatus, NativeSession};
 use rngkit_sources::{SourceCandidate, SourceConfig};
 
@@ -45,6 +45,23 @@ fn assert_safe_json(dump: &str) {
     assert!(!lower.contains("seed="), "{dump}");
     assert!(!lower.contains("serial"), "{dump}");
     assert!(!lower.contains("selector"), "{dump}");
+}
+
+/// Only the outcome may expose full paths, and only inside the chosen folder.
+fn assert_safe_snapshot(snapshot: &AppStateDto, allowed_root: &Path) {
+    let mut value = serde_json::to_value(snapshot).expect("snapshot json");
+    let canonical = fs::canonicalize(allowed_root).expect("canonical output root");
+    let paths = value["pendingOutcome"]["paths"]
+        .as_array()
+        .expect("outcome paths");
+    assert!(!paths.is_empty());
+    for row in paths {
+        let path = row["path"].as_str().expect("outcome path");
+        let resolved = fs::canonicalize(path).expect("existing outcome path");
+        assert!(resolved.starts_with(&canonical), "{path}");
+    }
+    value["pendingOutcome"] = serde_json::Value::Null;
+    assert_safe_json(&value.to_string());
 }
 
 fn collect_bitb(coordinator: &Mutex<AppCoordinator>, candidate: &SourceCandidateDto) {
@@ -126,7 +143,7 @@ fn collect_bitb(coordinator: &Mutex<AppCoordinator>, candidate: &SourceCandidate
             .iter()
             .any(|event| matches!(event, CollectionEventDto::CleanStop { .. }))
     );
-    assert_safe_json(&serde_json::to_string(&snapshot).expect("snap"));
+    assert_safe_snapshot(&snapshot, &root);
     assert_safe_json(&serde_json::to_string(&sender.events()).expect("events"));
     eprintln!(
         "BitBabbler fold=0 variant={} ordinal={} samples={} native=ok",
@@ -297,7 +314,7 @@ fn collect_trng(coordinator: &Mutex<AppCoordinator>, candidate: &SourceCandidate
         !events_json.contains(&port_name),
         "events exposed the backend TrueRNG selector"
     );
-    assert_safe_json(&snapshot_json);
+    assert_safe_snapshot(&snapshot, &root);
     assert_safe_json(&events_json);
     eprintln!(
         "TrueRNG variant=TrueRNG ordinal={} samples={} native=ok",
@@ -450,7 +467,7 @@ fn collect_rdseed(coordinator: &Mutex<AppCoordinator>, candidate: &SourceCandida
             .iter()
             .any(|event| matches!(event, CollectionEventDto::CleanStop { .. }))
     );
-    assert_safe_json(&serde_json::to_string(&snapshot).expect("snap"));
+    assert_safe_snapshot(&snapshot, &root);
     assert_safe_json(&serde_json::to_string(&sender.events()).expect("events"));
     eprintln!(
         "RDSEED variant=RDSEED ordinal={} samples={} native=ok",

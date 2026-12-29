@@ -433,11 +433,13 @@
         </ol>
         <p>
           Combine accepts current CSV, legacy v3 CSV, or a compatible mixture.
-          It does not accept BIN files. Sample size and sampling interval must
-          match exactly. Sources and folds may differ. Matching average bits per
-          second is not enough. Files are concatenated in time order; values are
-          not XOR'd or resampled. Time ranges cannot overlap, including equal
-          boundaries. Heterogeneous output is labeled Mixed sources.
+          Legacy files do not record a time zone, so this computer's time zone
+          is used to order them. It does not accept BIN files. Sample size and
+          sampling interval must match exactly. Sources and folds may differ.
+          Matching average bits per second is not enough. Files are concatenated
+          in time order; values are not XOR'd or resampled. Time ranges cannot
+          overlap, including equal boundaries. Heterogeneous output is labeled
+          Mixed sources.
         </p>
         <p>
           The result dialog lists the saved CSV, manifest, and folder paths. Use

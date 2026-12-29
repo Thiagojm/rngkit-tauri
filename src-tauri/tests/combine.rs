@@ -217,7 +217,12 @@ fn mixed_current_and_legacy_csvs_create_schema_two_bundle() {
     let root = temp_root();
     let current_dir = root.join("current");
     fs::create_dir_all(&current_dir).expect("current dir");
-    let legacy = write_csv(&root, STEM_B, FILE_B);
+    // Legacy clocks are local and current ones UTC, so stay a day apart to hold in any zone.
+    let legacy = write_csv(
+        &root,
+        "20260820T183010_trng_s16_i1",
+        "20260820T18:30:10,4\n20260820T18:30:11,4\n",
+    );
     let current = write_current_csv(&current_dir, "20260821T183020_trng_s16_i1");
 
     let mut coordinator = ready_combine(&root, &[current, legacy]);
