@@ -138,15 +138,18 @@
       disabled={!controls.chooseFolder.enabled}
       disabledReason={controls.chooseFolder.reason}
       describedBy={lockNote}
-      onclick={() => appState.chooseOutputFolder()}>{copy.chooseFolder}</Button
+      onclick={() => appState.chooseOutputFolder()}
     >
+      {copy.chooseFolder}
+    </Button>
     <Button
       disabled={!controls.openCollectionWorkingFolder.enabled}
       disabledReason={controls.openCollectionWorkingFolder.reason}
       describedBy={lockNote}
       onclick={() => appState.openCollectionWorkingFolder()}
-      >{copy.openWorkingFolder}</Button
     >
+      {copy.openWorkingFolder}
+    </Button>
   </Field>
   <CollectionControls onStart={start} {submitting} />
   <SessionSummary />
@@ -171,10 +174,8 @@
   {/if}
   <p class="mt-2">The maximum supported value is 4,294,967,295.</p>
   {#snippet actions()}
-    <Button onclick={closeValidation}
-      >Edit {invalidField === 'bits'
-        ? 'sample size'
-        : 'sample interval'}</Button
-    >
+    <Button onclick={closeValidation}>
+      Edit {invalidField === 'bits' ? 'sample size' : 'sample interval'}
+    </Button>
   {/snippet}
 </Dialog>

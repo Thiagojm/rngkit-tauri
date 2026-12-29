@@ -18,8 +18,10 @@
       <li>
         <button
           type="button"
-          class="w-full rounded-md px-3 py-2 text-left text-sm font-medium text-text hover:bg-surface"
-          class:bg-surface={appState.destination === item.id}
+          class={[
+            'w-full rounded-md px-3 py-2 text-left text-sm font-medium text-text hover:bg-surface',
+            appState.destination === item.id && 'bg-surface',
+          ]}
           aria-current={appState.destination === item.id ? 'page' : undefined}
           onclick={() => appState.showDestination(item.id)}
         >

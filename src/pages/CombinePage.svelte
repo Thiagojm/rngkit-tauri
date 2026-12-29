@@ -17,8 +17,9 @@
       disabled={!controls.openCombineWorkingFolder.enabled}
       disabledReason={controls.openCombineWorkingFolder.reason}
       onclick={() => appState.openCombineWorkingFolder()}
-      >{copy.openWorkingFolder}</Button
     >
+      {copy.openWorkingFolder}
+    </Button>
   </div>
   <p class="text-text-muted">
     {copy.intro.combine}

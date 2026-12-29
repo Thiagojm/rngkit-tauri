@@ -31,8 +31,10 @@
 
 <a
   class="sr-only focus:not-sr-only focus:absolute focus:z-20 focus:m-2 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2"
-  href="#main-content">{copy.skipToMain}</a
+  href="#main-content"
 >
+  {copy.skipToMain}
+</a>
 <div class="flex min-h-svh flex-col bg-surface text-text">
   <header
     class="flex flex-wrap items-center gap-3 border-b border-border px-4 py-3"

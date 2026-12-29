@@ -70,12 +70,12 @@
         >
           {#each outcome.paths as row (row.path)}
             <li class="flex flex-col gap-1">
-              <span class="text-xs font-medium text-text-muted"
-                >{row.label}</span
-              >
-              <span class="select-all break-all font-mono text-xs text-text"
-                >{row.path}</span
-              >
+              <span class="text-xs font-medium text-text-muted">
+                {row.label}
+              </span>
+              <span class="select-all break-all font-mono text-xs text-text">
+                {row.path}
+              </span>
             </li>
           {/each}
         </ul>
@@ -85,13 +85,13 @@
   {#snippet actions()}
     {#if outcome && isBackendOutcome(outcome)}
       {#each outcome.actions as action (action)}
-        <Button disabled={resolving} onclick={() => runAction(action)}
-          >{actionLabels[action]}</Button
-        >
+        <Button disabled={resolving} onclick={() => runAction(action)}>
+          {actionLabels[action]}
+        </Button>
       {/each}
     {/if}
-    <Button variant="primary" disabled={resolving} onclick={close}
-      >{copy.outcome.dismiss}</Button
-    >
+    <Button variant="primary" disabled={resolving} onclick={close}>
+      {copy.outcome.dismiss}
+    </Button>
   {/snippet}
 </Dialog>

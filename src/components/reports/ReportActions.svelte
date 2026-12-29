@@ -41,11 +41,11 @@
 >
   <p>{copy.replaceBody}</p>
   {#snippet actions()}
-    <Button variant="primary" onclick={() => appState.cancelReplaceReport()}
-      >{copy.cancel}</Button
-    >
-    <Button onclick={() => appState.confirmReplaceReport()}
-      >{copy.replace}</Button
-    >
+    <Button variant="primary" onclick={() => appState.cancelReplaceReport()}>
+      {copy.cancel}
+    </Button>
+    <Button onclick={() => appState.confirmReplaceReport()}>
+      {copy.replace}
+    </Button>
   {/snippet}
 </Dialog>

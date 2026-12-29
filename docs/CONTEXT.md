@@ -29,17 +29,18 @@ RngKit is a Windows-first Tauri 2 + Svelte 5 desktop app that collects fixed-siz
 - UI is English, 800x600 minimum, 4.5:1 text contrast, reduced motion supported. It says "combined file"; codes, manifests, and Help's File formats keep "derived bundle".
 - Device setup: WinUSB only for BitBabbler `0403:7840`; manufacturer CDC for TrueRNG3 `04d8:f5fe`. On Linux, never unload `ftdi_sio` or grant world access. The app never runs Zadig, INF installs, or the Linux helper.
 - TrueRNG INF/CAT stay out of the package until redistribution permission is documented.
+- Type checks run TypeScript 7 (`@typescript/native`); `typescript` stays at 6 only because typescript-eslint needs it.
 - NSIS is per-user and downloads WebView2 if missing, to keep the installer small.
 - `release.yml` packages only on `v*` tags or manual dispatch, after versions agree and CI passed on the exact SHA; tags create a draft.
 - TrueRNGpro, RngKitPSG v2, multi-source, and statistical inference are non-goals for now.
 
 ## Where we are
 
-The usability polish is on `main`. The 2026-12-29 review confirmed counting, Z, and both charts, with live BitBabbler and TrueRNG3 samples. Its fixes are on branch `fix/report-clocks-and-summary` here and in rngkit-core, waiting to be merged.
+The usability polish is on `main`. The 2026-12-29 review confirmed counting, Z, and both charts, with live BitBabbler and TrueRNG3 samples. Its fixes and a dependency update are on branch `chore/update-dependencies` here and in rngkit-core, waiting to be merged.
 
 ## Next
 
-1. Merge both fix branches, rngkit-core first and without squash, so the pinned revision stays reachable.
+1. Merge both pull requests, rngkit-core first and without squash or rebase, so the pinned revision stays reachable.
 2. Auto-update from GitHub releases on Windows and Linux (needs design).
 3. Redesign the front end to be prettier and friendlier (needs design).
 

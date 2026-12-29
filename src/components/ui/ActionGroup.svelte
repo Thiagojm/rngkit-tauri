@@ -33,8 +33,10 @@
         variant={action.variant}
         disabled={!action.enabled}
         describedBy={reasonId(action.reason)}
-        onclick={action.onclick}>{action.label}</Button
+        onclick={action.onclick}
       >
+        {action.label}
+      </Button>
     {/each}
   </div>
   {#each reasons as reason, index (reason)}

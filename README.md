@@ -186,8 +186,8 @@ the same name and an `.xlsx` extension.
 
 ## Development
 
-Requirements: Node.js `^20.19.0 || >=22.12.0`, npm `>=10`, and Rust (edition
-2024, MSRV 1.85). The app uses Tauri 2, Svelte 5, TypeScript, Vite, Tailwind
+Requirements: Node.js `^22.22.2 || ^24.15.0 || >=26.0.0`, npm `>=10`, and Rust (edition
+2024, MSRV 1.94). The app uses Tauri 2, Svelte 5, TypeScript, Vite, Tailwind
 CSS 4, and uPlot; the Rust side builds on
 [rngkit-core](https://github.com/Thiagojm/rngkit-core). Exact versions are
 locked in `package-lock.json` and `src-tauri/Cargo.lock`.

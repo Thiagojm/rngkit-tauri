@@ -17,8 +17,10 @@
   variant="primary"
   disabled={!controls.createDerived.enabled}
   disabledReason={controls.createDerived.reason}
-  onclick={() => appState.createDerived()}>{copy.createDerived}</Button
+  onclick={() => appState.createDerived()}
 >
+  {copy.createDerived}
+</Button>
 {#if combine.result}
   <div class="flex flex-col gap-3 rounded-md border border-border p-4">
     <dl
@@ -38,12 +40,12 @@
       </div>
     </dl>
     <div class="flex flex-wrap gap-2">
-      <Button onclick={() => appState.generateDerived()}
-        >{copy.generateXlsx}</Button
-      >
-      <Button onclick={() => appState.openDerivedFolder()}
-        >{copy.openCombinedFolder}</Button
-      >
+      <Button onclick={() => appState.generateDerived()}>
+        {copy.generateXlsx}
+      </Button>
+      <Button onclick={() => appState.openDerivedFolder()}>
+        {copy.openCombinedFolder}
+      </Button>
     </div>
   </div>
 {/if}
@@ -55,11 +57,11 @@
 >
   <p>{copy.replaceBody}</p>
   {#snippet actions()}
-    <Button variant="primary" onclick={() => appState.cancelReplaceReport()}
-      >{copy.cancel}</Button
-    >
-    <Button onclick={() => appState.confirmReplaceDerived()}
-      >{copy.replace}</Button
-    >
+    <Button variant="primary" onclick={() => appState.cancelReplaceReport()}>
+      {copy.cancel}
+    </Button>
+    <Button onclick={() => appState.confirmReplaceDerived()}>
+      {copy.replace}
+    </Button>
   {/snippet}
 </Dialog>

@@ -23,7 +23,7 @@ use reports::ReportsHandle;
 use tauri::{Manager, PhysicalPosition, PhysicalSize};
 
 /// Reachable `rngkit-core` git revision pinned by this application.
-pub const RNGKIT_CORE_REVISION: &str = "08abae25fedd62655c27a6f3843c873e678892ec";
+pub const RNGKIT_CORE_REVISION: &str = "cbb04080096d86f9181735d7e92dde3a57966344";
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
