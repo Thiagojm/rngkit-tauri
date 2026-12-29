@@ -144,10 +144,9 @@ pub fn begin_exit_after_stop<R: Runtime>(app: &AppHandle<R>) {
     if matches!(
         state,
         CollectionState::Collecting | CollectionState::Stopping
-    ) {
-        if let Some(collection) = app.try_state::<CollectionHandle>() {
-            collection.request_cancel();
-        }
+    ) && let Some(collection) = app.try_state::<CollectionHandle>()
+    {
+        collection.request_cancel();
     }
     if !lifecycle.start_closer() {
         return;

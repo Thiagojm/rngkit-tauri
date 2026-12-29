@@ -75,8 +75,9 @@
               href={'#' + id}
               onclick={(event) => goToTopic(event, id)}
               class="block rounded-sm px-2 py-1 text-sm text-text-muted hover:bg-surface hover:text-text"
-              >{title}</a
             >
+              {title}
+            </a>
           </li>
         {/each}
       </ul>
@@ -154,8 +155,9 @@
             disabled={openingSetup}
             disabledReason={openingSetup ? copy.openingDeviceSetupFolder : ''}
             onclick={() => void openSetupFolder()}
-            >{copy.openDeviceSetupFolder}</Button
           >
+            {copy.openDeviceSetupFolder}
+          </Button>
         </div>
         {#if setupError}
           <p class="text-sm text-status-failed" role="alert">{setupError}</p>
@@ -237,10 +239,10 @@
               <ol class="list-decimal space-y-2 ps-5">
                 <li>
                   From the kit <code>linux</code> folder, run
-                  <code
-                    >bash setup-rng-devices.sh --check --device bitbabbler
-                    --user YOUR_USER</code
-                  >
+                  <code>
+                    bash setup-rng-devices.sh --check --device bitbabbler --user
+                    YOUR_USER
+                  </code>
                   then the same command with sudo and without
                   <code>--check</code>.
                 </li>
@@ -255,9 +257,9 @@
                 <li>
                   The rule matches only USB device nodes <code>0403:7840</code>
                   with group <code>rngkit</code> and mode 0660:
-                  <code
-                    >{'SUBSYSTEM=="usb", ATTR{idVendor}=="0403", ATTR{idProduct}=="7840", MODE="0660", GROUP="rngkit"'}</code
-                  >.
+                  <code>
+                    {'SUBSYSTEM=="usb", ATTR{idVendor}=="0403", ATTR{idProduct}=="7840", MODE="0660", GROUP="rngkit"'}
+                  </code>.
                 </li>
                 <li>
                   Log out and back in, reconnect the BitBabbler, then in Collect
@@ -280,10 +282,10 @@
               <ol class="list-decimal space-y-2 ps-5">
                 <li>
                   From the kit <code>linux</code> folder, run
-                  <code
-                    >bash setup-rng-devices.sh --check --device truerng3 --user
-                    YOUR_USER</code
-                  >
+                  <code>
+                    bash setup-rng-devices.sh --check --device truerng3 --user
+                    YOUR_USER
+                  </code>
                   then the same command with sudo and without
                   <code>--check</code>.
                 </li>
@@ -296,13 +298,13 @@
                   The rule ignores ModemManager only for USB ID
                   <code>04d8:f5fe</code> and matches only that device's tty
                   nodes with group <code>rngkit</code> and mode 0660:
-                  <code
-                    >{'ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="04d8", ATTR{idProduct}=="f5fe", ENV{ID_MM_DEVICE_IGNORE}="1"'}</code
-                  >
+                  <code>
+                    {'ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="04d8", ATTR{idProduct}=="f5fe", ENV{ID_MM_DEVICE_IGNORE}="1"'}
+                  </code>
                   and
-                  <code
-                    >{'SUBSYSTEM=="tty", ATTRS{idVendor}=="04d8", ATTRS{idProduct}=="f5fe", ENV{ID_MM_PORT_IGNORE}="1", MODE="0660", GROUP="rngkit"'}</code
-                  >.
+                  <code>
+                    {'SUBSYSTEM=="tty", ATTRS{idVendor}=="04d8", ATTRS{idProduct}=="f5fe", ENV{ID_MM_PORT_IGNORE}="1", MODE="0660", GROUP="rngkit"'}
+                  </code>.
                 </li>
                 <li>
                   Log out and back in, reconnect the TrueRNG3, then in Collect
@@ -343,9 +345,9 @@
           </p>
           <p>
             Invalid settings open a correction dialog; collection has not
-            started. Correct the indicated field and select <strong
-              >Start</strong
-            > again.
+            started. Correct the indicated field and select <strong>
+              Start
+            </strong> again.
           </p>
         </div>
         <p>
@@ -388,8 +390,9 @@
           </li>
         </ol>
         <p>
-          If the chosen file belongs to a folder with <code>manifest.json</code
-          >, RngKit checks the complete bundle. A native session needs its
+          If the chosen file belongs to a folder with <code>
+            manifest.json
+          </code>, RngKit checks the complete bundle. A native session needs its
           matching BIN and CSV files; restore any missing original file before
           retrying. If there is no manifest, it validates the standalone file
           from its filename and contents. BIN-only reports use sample numbers on
@@ -433,11 +436,13 @@
         </ol>
         <p>
           Combine accepts current CSV, legacy v3 CSV, or a compatible mixture.
-          It does not accept BIN files. Sample size and sampling interval must
-          match exactly. Sources and folds may differ. Matching average bits per
-          second is not enough. Files are concatenated in time order; values are
-          not XOR'd or resampled. Time ranges cannot overlap, including equal
-          boundaries. Heterogeneous output is labeled Mixed sources.
+          Legacy files do not record a time zone, so this computer's time zone
+          is used to order them. It does not accept BIN files. Sample size and
+          sampling interval must match exactly. Sources and folds may differ.
+          Matching average bits per second is not enough. Files are concatenated
+          in time order; values are not XOR'd or resampled. Time ranges cannot
+          overlap, including equal boundaries. Heterogeneous output is labeled
+          Mixed sources.
         </p>
         <p>
           The result dialog lists the saved CSV, manifest, and folder paths. Use
@@ -570,9 +575,9 @@
                 contain valid metadata.
               </li>
               <li>
-                A canonical flat legacy concatenation CSV has a <code
-                  >_concat_</code
-                >
+                A canonical flat legacy concatenation CSV has a <code>
+                  _concat_
+                </code>
                 stem and no manifest. It is read-only input; reports use its recorded
                 timestamps.
               </li>

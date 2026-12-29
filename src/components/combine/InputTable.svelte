@@ -65,8 +65,9 @@
     disabled={!controls.combine.enabled}
     aria-label={`${copy.removeCombineInput} ${row.basename} #${row.ordinal}`}
     onclick={() => appState.removeCombineInput(row.inputId)}
-    >{copy.removeCombineInput}</button
   >
+    {copy.removeCombineInput}
+  </button>
 {/snippet}
 
 {#snippet stateLabel(row: (typeof combine.inputs)[number])}
@@ -92,9 +93,9 @@
           <li class="rounded-md border border-border p-3 text-sm">
             <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <span class="text-text-muted">#{row.ordinal}</span>
-              <span class="min-w-0 flex-1 break-all font-mono"
-                >{row.basename}</span
-              >
+              <span class="min-w-0 flex-1 break-all font-mono">
+                {row.basename}
+              </span>
               <span>{@render stateLabel(row)}</span>
               {@render remove(row)}
             </div>
@@ -136,9 +137,9 @@
             <th class="px-2 py-2 font-medium">Time range</th>
             <th class="px-2 py-2 font-medium">Rows</th>
             <th class="px-2 py-2 font-medium">State</th>
-            <th class="px-2 py-2 font-medium"
-              ><span class="sr-only">Action</span></th
-            >
+            <th class="px-2 py-2 font-medium">
+              <span class="sr-only">Action</span>
+            </th>
           </tr>
         </thead>
         <tbody>

@@ -1,2 +1,2 @@
 /** Reachable rngkit-core revision pinned by this application. */
-export const RNGKIT_CORE_REVISION = '23a67aa4c87d8fa3bbcf049f25786d54966e39d2';
+export const RNGKIT_CORE_REVISION = 'cbb04080096d86f9181735d7e92dde3a57966344';

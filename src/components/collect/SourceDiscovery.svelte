@@ -14,13 +14,17 @@
   <Button
     disabled={!controls.refresh.enabled}
     describedBy={locked ? 'session-lock-note' : 'refresh-reason'}
-    onclick={() => void appState.refreshSources()}>{copy.refreshSources}</Button
+    onclick={() => void appState.refreshSources()}
   >
+    {copy.refreshSources}
+  </Button>
   <button
     type="button"
     class="rounded-sm px-1 py-1 text-sm font-medium text-text-muted hover:bg-surface-muted hover:text-text"
-    onclick={() => appState.openDeviceSetup()}>{copy.deviceSetup}</button
+    onclick={() => appState.openDeviceSetup()}
   >
+    {copy.deviceSetup}
+  </button>
 </div>
 <!-- Reasons sit below the row so Refresh sources and Device setup never move. -->
 {#if locked}

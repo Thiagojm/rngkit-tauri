@@ -33,8 +33,10 @@
       <Button
         disabled={diagnostics.length === 0}
         disabledReason={copy.errors.empty}
-        onclick={onCopy}>{copy.errors.copyDiagnostics}</Button
+        onclick={onCopy}
       >
+        {copy.errors.copyDiagnostics}
+      </Button>
       {#if appState.diagnosticsCopied}
         <p class="text-sm text-text-muted" role="status">
           {copy.errors.copied}

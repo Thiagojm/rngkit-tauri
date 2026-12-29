@@ -12,8 +12,9 @@
     disabled={!controls.reports.enabled}
     disabledReason={controls.reports.reason}
     onclick={() => appState.chooseReportInput()}
-    >{copy.chooseReportInput}</Button
   >
+    {copy.chooseReportInput}
+  </Button>
 </div>
 {#if appState.snapshot.preferencesWarning}
   <p class="text-sm text-text-muted" role="alert">

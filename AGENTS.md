@@ -15,7 +15,7 @@ npm run build
 cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
 cargo clippy --locked --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
 cargo test --locked --manifest-path src-tauri/Cargo.toml --all-targets
-cargo +1.85.0 test --locked --manifest-path src-tauri/Cargo.toml --all-targets
+cargo +1.94.0 test --locked --manifest-path src-tauri/Cargo.toml --all-targets
 npm run tauri dev
 npm run tauri -- build --no-bundle -- --locked
 npm run tauri -- build --bundles nsis -- --locked
@@ -29,7 +29,7 @@ The last one opens real hardware; replace `bitb` with `trng`, `rdseed`, or `disc
 - Commit, push, release, signing, publication, deployment, and remote deletion are separate approvals.
 - Default tests never enumerate or open hardware. Physical tests are ignored, opt-in, and serial.
 - Use locked versions; no floating dependencies or prereleases. Do not install a toolchain silently.
-- Floors: Node `^20.19.0 || >=22.12.0`, npm `>=10`, Rust 1.85.
+- Floors: Node `^22.22.2 || ^24.15.0 || >=26.0.0`, npm `>=10`, Rust 1.94.
 - Pin `rngkit-*` to one exact, reachable Git revision, never a local path. Update `src/library-revision.ts` with it.
 - Browser tests use production assets without real Tauri IPC or hardware; on Windows they run in Edge.
 - CI on `main` and PRs builds with `--no-bundle`. Ubuntu CI proves compilation, not Linux hardware support.

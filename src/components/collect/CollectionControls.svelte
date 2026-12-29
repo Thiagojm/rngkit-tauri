@@ -16,8 +16,10 @@
     variant="primary"
     disabled={!controls.start.enabled || submitting}
     disabledReason={controls.start.reason}
-    onclick={onStart}>{copy.start}</Button
+    onclick={onStart}
   >
+    {copy.start}
+  </Button>
 {/if}
 {#if controls.showStop}
   <Button
@@ -25,8 +27,10 @@
     disabled={!controls.stop.enabled}
     disabledReason={controls.stop.reason}
     onclick={() => appState.stopCollection()}
-    ><span aria-hidden="true">■</span> {copy.stop}</Button
   >
+    <span aria-hidden="true">■</span>
+    {copy.stop}
+  </Button>
 {/if}
 
 {#if controls.showTerminalActions}
@@ -35,13 +39,16 @@
       disabled={!controls.openSessionFolder.enabled}
       disabledReason={controls.openSessionFolder.reason}
       onclick={() => appState.openSessionFolder()}
-      >{copy.openSessionFolder}</Button
     >
+      {copy.openSessionFolder}
+    </Button>
     <Button
       variant="primary"
       disabled={!controls.startAnother.enabled}
       disabledReason={controls.startAnother.reason}
-      onclick={() => appState.startAnotherSession()}>{copy.startAnother}</Button
+      onclick={() => appState.startAnotherSession()}
     >
+      {copy.startAnother}
+    </Button>
   </div>
 {/if}

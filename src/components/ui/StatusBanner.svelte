@@ -34,9 +34,9 @@
   role="status"
   aria-live="polite"
 >
-  <span aria-hidden="true" class="mt-0.5 font-mono {statusTone(state)}"
-    >{icon}</span
-  >
+  <span aria-hidden="true" class="mt-0.5 font-mono {statusTone(state)}">
+    {icon}
+  </span>
   <div class="min-w-0">
     <p class="font-medium {statusTone(state)}">{label}</p>
     {#if detail}

@@ -17,16 +17,16 @@
   <p>{finalizing ? copy.close.finalizingBody : copy.close.body}</p>
   {#snippet actions()}
     {#if finalizing}
-      <Button disabled disabledReason={copy.close.finalizingReason}
-        >{copy.close.stopAndExit}</Button
-      >
+      <Button disabled disabledReason={copy.close.finalizingReason}>
+        {copy.close.stopAndExit}
+      </Button>
     {:else}
-      <Button onclick={() => appState.keepCollecting()}
-        >{copy.close.keep}</Button
-      >
-      <Button variant="primary" onclick={() => appState.stopAndExit()}
-        >{copy.close.stopAndExit}</Button
-      >
+      <Button onclick={() => appState.keepCollecting()}>
+        {copy.close.keep}
+      </Button>
+      <Button variant="primary" onclick={() => appState.stopAndExit()}>
+        {copy.close.stopAndExit}
+      </Button>
     {/if}
   {/snippet}
 </Dialog>

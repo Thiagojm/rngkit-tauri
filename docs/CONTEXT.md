@@ -23,27 +23,24 @@ RngKit is a Windows-first Tauri 2 + Svelte 5 desktop app that collects fixed-siz
 - A native session is BIN + CSV + `manifest.json`; the CSV is the commit marker. A present manifest is authoritative; never advise deleting it to bypass validation.
 - Inputs are never modified and outputs never overwritten; an existing XLSX needs explicit Replace.
 - Combine is CSV-only and needs equal bits and interval; source and fold may differ. Output is schema 2, or schema 3 when mixed; schema 1 stays readable. Manifests hold no absolute paths.
-- Legacy v3 CSV clocks are local time; current CSV clocks are UTC. Charts show local time.
+- Legacy v3 clocks are local time without a zone; they are converted to UTC with this computer's time zone. Current CSV clocks are UTC. Charts show local time.
+- Native-session reports do not recount the BIN against the CSV; the user judged that check unnecessary.
 - Invalid session settings block Start; never collect with stale accepted values.
 - UI is English, 800x600 minimum, 4.5:1 text contrast, reduced motion supported. It says "combined file"; codes, manifests, and Help's File formats keep "derived bundle".
 - Device setup: WinUSB only for BitBabbler `0403:7840`; manufacturer CDC for TrueRNG3 `04d8:f5fe`. On Linux, never unload `ftdi_sio` or grant world access. The app never runs Zadig, INF installs, or the Linux helper.
 - TrueRNG INF/CAT stay out of the package until redistribution permission is documented.
+- Type checks run TypeScript 7 (`@typescript/native`); `typescript` stays at 6 only because typescript-eslint needs it.
 - NSIS is per-user and downloads WebView2 if missing, to keep the installer small.
 - `release.yml` packages only on `v*` tags or manual dispatch, after versions agree and CI passed on the exact SHA; tags create a draft.
 - TrueRNGpro, RngKitPSG v2, multi-source, and statistical inference are non-goals for now.
 
 ## Where we are
 
-The usability polish is on `main`. The 2026-12-29 review confirmed counting, Z, and both charts; its findings are open below. BitBabbler and TrueRNG were reviewed in code only.
+The usability polish is on `main`. The 2026-12-29 review confirmed counting, Z, and both charts, with live BitBabbler and TrueRNG3 samples. Its fixes and a dependency update are on branch `chore/update-dependencies` here and in rngkit-core, waiting to be merged.
 
 ## Next
 
-1. Fix review findings:
-   - Combine misorders mixed current (UTC) and legacy (local) CSVs.
-   - Reports on a current CSV without manifest show wrong start and duration.
-   - Native-session reports do not check CSV counts against the BIN.
-   - The XLSX Summary sheet stores numbers as text.
-   - The XLSX chart time labels overlap the zero line and lack dates; zeros are not shown.
+1. Merge both pull requests, rngkit-core first and without squash or rebase, so the pinned revision stays reachable.
 2. Auto-update from GitHub releases on Windows and Linux (needs design).
 3. Redesign the front end to be prettier and friendlier (needs design).
 
