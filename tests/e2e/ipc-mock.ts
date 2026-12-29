@@ -46,6 +46,7 @@ export async function installIpcMock(
             [
               'get_app_state',
               'refresh_sources',
+              'check_for_update',
               'set_sample_bits',
               'set_interval_seconds',
               'set_fold',

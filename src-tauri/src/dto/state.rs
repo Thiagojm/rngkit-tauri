@@ -23,6 +23,39 @@ pub enum FileJobState {
     Inspecting,
     GeneratingReport,
     Combining,
+    Updating,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum UpdatePhase {
+    /// Not checked yet, or this build cannot update itself.
+    Idle,
+    Checking,
+    UpToDate,
+    Available,
+    Installing,
+    CheckFailed,
+    InstallFailed,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateSnapshot {
+    pub current_version: String,
+    pub available_version: Option<String>,
+    pub phase: UpdatePhase,
+}
+
+impl UpdateSnapshot {
+    #[must_use]
+    pub fn idle() -> Self {
+        Self {
+            current_version: env!("CARGO_PKG_VERSION").into(),
+            available_version: None,
+            phase: UpdatePhase::Idle,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -270,6 +303,7 @@ pub struct AppStateDto {
     pub preferences_warning: Option<String>,
     pub diagnostics: Vec<DiagnosticRecord>,
     pub pending_outcome: Option<OutcomeNotice>,
+    pub update: UpdateSnapshot,
 }
 
 impl ReportsSnapshot {
@@ -298,7 +332,7 @@ impl CombineSnapshot {
 mod tests {
     use super::{
         AppStateDto, CollectionEventDto, CollectionSnapshot, CollectionState, CombineSnapshot,
-        FileJobState, ReportsSnapshot, ThemePreference,
+        FileJobState, ReportsSnapshot, ThemePreference, UpdateSnapshot,
     };
 
     #[test]
@@ -356,6 +390,7 @@ mod tests {
             preferences_warning: None,
             diagnostics: Vec::new(),
             pending_outcome: None,
+            update: UpdateSnapshot::idle(),
         };
         let value = serde_json::to_value(&dto).expect("json");
         assert!(value.get("fileJob").is_some());

@@ -15,7 +15,7 @@ use crate::dto::{
     AppStateDto, CollectionEventDto, CollectionSnapshot, CollectionState, CombineResult,
     CombineSnapshot, DiagnosticRecord, ErrorCode, FileJobState, OutcomeActionId, OutcomeNotice,
     OutcomeOperation, OutcomePathRow, OutcomeSeverity, ReportPreview, ReportsSnapshot,
-    SourceCandidateDto, ThemePreference,
+    SourceCandidateDto, ThemePreference, UpdatePhase, UpdateSnapshot,
 };
 use crate::errors::SafeError;
 use crate::preferences::{self, Preferences, SessionDraft};
@@ -142,6 +142,7 @@ pub struct AppCoordinator {
     diagnostics: VecDeque<DiagnosticRecord>,
     next_operation_seq: u64,
     next_combine_input_seq: u64,
+    update: UpdateSnapshot,
 }
 
 impl fmt::Debug for AppCoordinator {
@@ -234,6 +235,7 @@ impl AppCoordinator {
             diagnostics: VecDeque::new(),
             next_operation_seq: 0,
             next_combine_input_seq: 0,
+            update: UpdateSnapshot::idle(),
         }
     }
 
@@ -274,6 +276,7 @@ impl AppCoordinator {
             preferences_warning: self.preferences_warning.clone(),
             diagnostics: self.diagnostics.iter().cloned().collect(),
             pending_outcome: self.pending_outcome.clone(),
+            update: self.update.clone(),
         }
     }
 
@@ -1257,6 +1260,49 @@ impl AppCoordinator {
         Ok(())
     }
 
+    /// Returns false when a check or an installation is already running.
+    pub fn begin_update_check(&mut self) -> bool {
+        if matches!(
+            self.update.phase,
+            UpdatePhase::Checking | UpdatePhase::Installing
+        ) {
+            return false;
+        }
+        self.update.phase = UpdatePhase::Checking;
+        self.update.available_version = None;
+        true
+    }
+
+    pub fn finish_update_check(&mut self, result: Result<Option<String>, SafeError>) {
+        // Not recorded as a diagnostic: that would show an error on every offline launch.
+        self.update.phase = match &result {
+            Ok(Some(_)) => UpdatePhase::Available,
+            Ok(None) => UpdatePhase::UpToDate,
+            Err(_) => UpdatePhase::CheckFailed,
+        };
+        self.update.available_version = result.ok().flatten();
+    }
+
+    /// Takes the file-job lock, so no session or file job can overlap an update.
+    pub fn begin_update_install(&mut self) -> Result<(), SafeError> {
+        if !matches!(
+            self.update.phase,
+            UpdatePhase::Available | UpdatePhase::InstallFailed
+        ) {
+            return Err(SafeError::invalid_transition(
+                "No update is ready to install.",
+            ));
+        }
+        self.begin_file_job(FileJobState::Updating)?;
+        self.update.phase = UpdatePhase::Installing;
+        Ok(())
+    }
+
+    pub fn fail_update_install(&mut self) {
+        let _ = self.finish_file_job();
+        self.update.phase = UpdatePhase::InstallFailed;
+    }
+
     fn apply_snapshot(&mut self, snapshot: AppStateDto) {
         let collection = snapshot.collection;
         self.collection = collection.state;
@@ -1321,6 +1367,7 @@ impl AppCoordinator {
             .map(|notice| notice.id)
             .unwrap_or(self.next_outcome_id);
         self.pending_outcome = snapshot.pending_outcome;
+        self.update = snapshot.update;
     }
 
     pub(crate) fn ensure_configurable(&self) -> Result<(), SafeError> {

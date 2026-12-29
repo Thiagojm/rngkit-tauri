@@ -46,6 +46,7 @@ export interface DerivedControls {
   openContainingFolder: Control;
   openReportWorkingFolder: Control;
   createDerived: Control;
+  installUpdate: Control;
   openCombineWorkingFolder: Control;
   showStart: boolean;
   showStop: boolean;
@@ -64,12 +65,19 @@ export function deriveControls(snapshot: AppSnapshot): DerivedControls {
   const fileBusy = busy || fileJob !== 'idle';
   const fileJobReason = busy
     ? 'File jobs cannot run while a session is collecting or stopping.'
-    : fileJob !== 'idle'
-      ? 'A file job is already running.'
-      : '';
+    : fileJob === 'updating'
+      ? 'RngKit is installing an update.'
+      : fileJob !== 'idle'
+        ? 'A file job is already running.'
+        : '';
 
   return {
-    start: state === 'ready' ? enabled() : disabled(startReason(state)),
+    start:
+      state !== 'ready'
+        ? disabled(startReason(state))
+        : fileBusy
+          ? disabled(fileJobReason)
+          : enabled(),
     stop:
       state === 'collecting'
         ? enabled()
@@ -130,13 +138,18 @@ export function deriveControls(snapshot: AppSnapshot): DerivedControls {
         : disabled('Open the containing folder after a report exists.'),
     openReportWorkingFolder: fileBusy ? disabled(fileJobReason) : enabled(),
     createDerived:
-      busy || !combine.compatible || combine.inputs.length === 0
+      fileBusy || !combine.compatible || combine.inputs.length === 0
         ? disabled(
-            busy
+            fileBusy
               ? fileJobReason
               : (combine.incompatibility ??
                   'Select compatible CSV files before creating a bundle.'),
           )
+        : enabled(),
+    installUpdate: busy
+      ? disabled('You can update after the session ends.')
+      : fileBusy
+        ? disabled(fileJobReason)
         : enabled(),
     openCombineWorkingFolder: fileBusy ? disabled(fileJobReason) : enabled(),
     showStart: state === 'idle' || state === 'discovering' || state === 'ready',

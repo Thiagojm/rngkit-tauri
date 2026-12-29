@@ -5,12 +5,22 @@
 
 ## Execution state
 
-- **Approval:** spec approved; implementation not yet authorized.
-- **Execution mode:** not chosen.
-- **Authorized scope:** none.
-- **Completed:** nothing.
-- **Blockers:** the user must generate the signing key (Prerequisites).
-- **Next action:** the user chooses how to implement.
+- **Approval:** spec approved; both phases authorized on 2026-12-29.
+- **Execution mode:** continuous, with one user test at the end.
+- **Completed:** Phases 1 and 2 (Steps 1-10). All `AGENTS.md` checks except the
+  physical tests passed on Windows, with stable Rust and 1.94.
+- **Windows rehearsal (Step 6):** 9.0.0 updated itself to 9.0.1 from a local
+  server and reopened, with preferences and a PseudoRNG recording unchanged. A
+  tampered package, a signature for another version, and a signature from
+  another key were refused; an unreachable server was silent at startup and
+  reported by the manual check. Update now was disabled during the session.
+- **Signing (Step 8):** the workflow's signing and manifest commands ran locally
+  with a throwaway key; the workflow itself has not run.
+- **User decisions after testing (2026-12-29):** the user asked the agent to run
+  the final test, then merge and release. Startup notice, update, reopening, and
+  offline start passed. Both GitHub secrets exist.
+- **Pending:** updating on Linux and from a real GitHub release, never run.
+- **Next action:** merge, release 0.2.0, then prove the update with 0.2.1.
 
 ## Goal and out of scope
 

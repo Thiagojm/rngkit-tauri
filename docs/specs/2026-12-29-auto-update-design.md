@@ -42,8 +42,9 @@ manually downloaded installers remain), and other package formats.
 ## 3. User experience
 
 **Startup.** An installed app checks once, in the background, after the window
-has loaded. No update, no internet, and any other failure show nothing; a
-failure is recorded only as a fixed, redacted diagnostic.
+has loaded. No update, no internet, and any other failure show nothing. A
+failed startup check is not recorded as a diagnostic, because any diagnostic
+opens the error panel and every offline launch would show it.
 
 **Banner.** When an update exists, a non-modal banner under the header, on every
 screen, reads:

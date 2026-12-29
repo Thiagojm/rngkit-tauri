@@ -11,7 +11,21 @@ export const COLLECTION_STATES = [
 export type CollectionState = (typeof COLLECTION_STATES)[number];
 
 export type FileJobState =
-  'idle' | 'inspecting' | 'generatingReport' | 'combining';
+  'idle' | 'inspecting' | 'generatingReport' | 'combining' | 'updating';
+
+export interface UpdateSnapshot {
+  currentVersion: string;
+  availableVersion: string | null;
+  /** `idle` after the startup check means this build cannot update itself. */
+  phase:
+    | 'idle'
+    | 'checking'
+    | 'upToDate'
+    | 'available'
+    | 'installing'
+    | 'checkFailed'
+    | 'installFailed';
+}
 
 export const ERROR_CODES = [
   'invalid_configuration',
@@ -208,4 +222,5 @@ export interface AppSnapshot {
   preferencesWarning: string | null;
   diagnostics: DiagnosticRecord[];
   pendingOutcome: OutcomeNotice | null;
+  update: UpdateSnapshot;
 }

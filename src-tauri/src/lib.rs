@@ -11,6 +11,7 @@ pub mod errors;
 pub mod lifecycle;
 pub mod preferences;
 pub mod reports;
+pub mod updates;
 
 use std::sync::Mutex;
 
@@ -29,6 +30,7 @@ pub const RNGKIT_CORE_REVISION: &str = "cbb04080096d86f9181735d7e92dde3a57966344
 pub fn run() {
     let builder = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(Mutex::new(AppCoordinator::new()))
         .manage(DiscoveryHandle::live())
         .manage(CollectionHandle::live())
@@ -68,6 +70,7 @@ pub fn run() {
             app.manage(commands::device_setup::DeviceSetupHandle::live(
                 app.handle().clone(),
             ));
+            app.manage(updates::UpdatesHandle::live(app.handle().clone()));
             app.manage(prefs);
             Ok(())
         })
@@ -138,6 +141,9 @@ pub fn run() {
         commands::combine::open_derived_folder,
         commands::combine::open_combine_working_folder,
         commands::device_setup::open_device_setup_folder,
+        commands::updates::check_for_update,
+        commands::updates::install_update,
+        commands::updates::open_download_page,
         commands::dev::apply_dev_scenario,
     ]);
 
@@ -173,6 +179,9 @@ pub fn run() {
         commands::combine::open_derived_folder,
         commands::combine::open_combine_working_folder,
         commands::device_setup::open_device_setup_folder,
+        commands::updates::check_for_update,
+        commands::updates::install_update,
+        commands::updates::open_download_page,
     ]);
 
     builder
