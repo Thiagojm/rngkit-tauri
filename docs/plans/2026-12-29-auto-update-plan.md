@@ -16,9 +16,11 @@
   reported by the manual check. Update now was disabled during the session.
 - **Signing (Step 8):** the workflow's signing and manifest commands ran locally
   with a throwaway key; the workflow itself has not run.
-- **Pending:** user test; both GitHub secrets; updating on Linux, never run.
-- **Next action:** the user adds the secrets and tests, then decides on the
-  merge.
+- **User decisions after testing (2026-12-29):** the user asked the agent to run
+  the final test, then merge and release. Startup notice, update, reopening, and
+  offline start passed. Both GitHub secrets exist.
+- **Pending:** updating on Linux and from a real GitHub release, never run.
+- **Next action:** merge, release 0.2.0, then prove the update with 0.2.1.
 
 ## Goal and out of scope
 
