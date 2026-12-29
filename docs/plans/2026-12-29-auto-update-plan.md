@@ -15,12 +15,16 @@
   another key were refused; an unreachable server was silent at startup and
   reported by the manual check. Update now was disabled during the session.
 - **Signing (Step 8):** the workflow's signing and manifest commands ran locally
-  with a throwaway key; the workflow itself has not run.
+  with a throwaway key.
+- **Released:** merged and published as v0.2.0 on 2026-12-29. The workflow signed
+  both installers; the public `latest.json` and downloads verify against the
+  app's public key.
 - **User decisions after testing (2026-12-29):** the user asked the agent to run
   the final test, then merge and release. Startup notice, update, reopening, and
   offline start passed. Both GitHub secrets exist.
 - **Pending:** updating on Linux and from a real GitHub release, never run.
-- **Next action:** merge, release 0.2.0, then prove the update with 0.2.1.
+- **Next action:** install 0.2.0 by hand, then prove the update with the next
+  release.
 
 ## Goal and out of scope
 

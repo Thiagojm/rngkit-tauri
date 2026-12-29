@@ -2,7 +2,7 @@
 
 ## What it is
 
-RngKit is a Windows-first Tauri 2 + Svelte 5 desktop app that collects fixed-size samples from one selected source (BitBabbler, TrueRNG, RDSEED, PseudoRNG), shows cumulative Z live, records sessions, writes XLSX reports, and combines compatible CSVs. v0.1.0 is published on GitHub (unsigned Windows NSIS and amd64 `.deb`).
+RngKit is a Windows-first Tauri 2 + Svelte 5 desktop app that collects fixed-size samples from one selected source (BitBabbler, TrueRNG, RDSEED, PseudoRNG), shows cumulative Z live, records sessions, writes XLSX reports, and combines compatible CSVs. v0.2.0 is published on GitHub (unsigned Windows NSIS and amd64 `.deb`).
 
 ## Map
 
@@ -40,13 +40,12 @@ RngKit is a Windows-first Tauri 2 + Svelte 5 desktop app that collects fixed-siz
 
 ## Where we are
 
-The 2026-12-29 review fixes and dependency update are on `main`. Auto-update is implemented on branch `feat/auto-update`; progress is in its [plan](plans/2026-12-29-auto-update-plan.md).
+v0.2.0 is the first version with the updater; its [plan](plans/2026-12-29-auto-update-plan.md) records what was tested. 0.1.0 cannot update itself.
 
 ## Next
 
-1. User test of auto-update, both signing secrets in GitHub, then merge.
-2. Release 0.2.0 and install it by hand on Windows and Ubuntu; 0.2.1 is the first real update.
-3. Redesign the front end to be prettier and friendlier (needs design).
+1. The user installs 0.2.0 by hand on Windows and Ubuntu; the next release is the first real update.
+2. Redesign the front end to be prettier and friendlier (needs design).
 
 Pending tests:
 - Updating on Linux (password prompt, install, reopen) and updating from a real GitHub release.
