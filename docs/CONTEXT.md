@@ -7,7 +7,7 @@ RngKit is a Windows-first Tauri 2 + Svelte 5 desktop app that collects fixed-siz
 ## Map
 
 - `src/pages`, `src/components`: Collect, Reports, Combine, Help. `src/state`: app state. `src/chart`: uPlot live chart.
-- `src-tauri/src`: `coordinator` (lifecycle), `collection`, `reports`, `combine`, `commands` (IPC), `preferences.rs`, `diagnostics.rs`.
+- `src-tauri/src`: `coordinator` (lifecycle), `collection`, `reports`, `combine`, `commands` (IPC), `updates.rs`, `preferences.rs`, `diagnostics.rs`.
 - `src-tauri/resources/device-setup`: offline driver/udev kit bundled with the app.
 - [rngkit-core](https://github.com/Thiagojm/rngkit-core): sources, counting, statistics, recording, readers, concatenation, XLSX. Fix those there, then bump the pin.
 - `docs/specs`, `docs/plans`: approved designs and history. Where they cite `PROJECT_CONTEXT.md`, `DECISIONS.md`, or `TODO.md` of this repository, this file replaced them.
@@ -30,25 +30,30 @@ RngKit is a Windows-first Tauri 2 + Svelte 5 desktop app that collects fixed-siz
 - Device setup: WinUSB only for BitBabbler `0403:7840`; manufacturer CDC for TrueRNG3 `04d8:f5fe`. On Linux, never unload `ftdi_sio` or grant world access. The app never runs Zadig, INF installs, or the Linux helper.
 - TrueRNG INF/CAT stay out of the package until redistribution permission is documented.
 - Type checks run TypeScript 7 (`@typescript/native`); `typescript` stays at 6 only because typescript-eslint needs it.
+- Updates (from 0.2.0): one check at startup, silent on failure and never recorded as a diagnostic (that would open the error panel offline); download and install only on click, never during a session or file job. Only NSIS and `.deb` builds use the network.
+- The updater requires a signature for the exact version; the public key is in `tauri.conf.json`. The private key exists only in GitHub secrets and the user's copy: losing it ends updates for installed apps. Never read or request it.
+- `createUpdaterArtifacts` stays `false`; only the draft job of `release.yml` signs, so branch builds need no key.
+- A release that adds a `.deb` dependency cannot reach users through the updater (`dpkg -i` does not install dependencies).
 - NSIS is per-user and downloads WebView2 if missing, to keep the installer small.
-- `release.yml` packages only on `v*` tags or manual dispatch, after versions agree and CI passed on the exact SHA; tags create a draft.
+- `release.yml` packages only on `v*` tags or manual dispatch, after versions agree and CI passed on the exact SHA; tags create a draft. Publishing a stable draft offers it to every installed app.
 - TrueRNGpro, RngKitPSG v2, multi-source, and statistical inference are non-goals for now.
 
 ## Where we are
 
-The usability polish is on `main`. The 2026-12-29 review confirmed counting, Z, and both charts, with live BitBabbler and TrueRNG3 samples. Its fixes and a dependency update are on branch `chore/update-dependencies` here and in rngkit-core, waiting to be merged.
+The 2026-12-29 review fixes and dependency update are on `main`. Auto-update is implemented on branch `feat/auto-update`; progress is in its [plan](plans/2026-12-29-auto-update-plan.md).
 
 ## Next
 
-1. Merge both pull requests, rngkit-core first and without squash or rebase, so the pinned revision stays reachable.
-2. Auto-update from GitHub releases on Windows and Linux (needs design).
+1. User test of auto-update, both signing secrets in GitHub, then merge.
+2. Release 0.2.0 and install it by hand on Windows and Ubuntu; 0.2.1 is the first real update.
 3. Redesign the front end to be prettier and friendlier (needs design).
 
 Pending tests:
+- Updating on Linux (password prompt, install, reopen) and updating from a real GitHub release.
 - NSIS with WebView2 present, missing, and offline when present; Help kit as standard user; uninstall preserving session data.
 - Linux hardware: both devices after login/reconnect, repeated setup, unrelated FTDI unchanged.
 - Remaining open/folder actions, display scaling, screen reader, symlink privileges, native 100k/1M chart.
 
 Deferred:
 - Sample-count limit with automatic finalization, then session name and notes.
-- Cleanup of old TrueRNG INF/CAT left by updates; signing; Store.
+- Cleanup of old TrueRNG INF/CAT left by updates; Windows code signing; Store.

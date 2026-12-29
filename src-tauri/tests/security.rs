@@ -425,6 +425,20 @@ fn ci_is_locked_and_skips_hardware_and_installer() {
 }
 
 #[test]
+fn update_signing_key_reaches_only_the_signing_step() {
+    let with_key: Vec<_> = RELEASE_WORKFLOW
+        .split("\n      - ")
+        .filter(|step| step.contains("TAURI_SIGNING"))
+        .collect();
+    assert_eq!(with_key.len(), 1);
+    assert!(with_key[0].starts_with("name: Sign installers for the updater\n"));
+    assert!(RELEASE_WORKFLOW.contains("npm ci --ignore-scripts"));
+    assert!(RELEASE_WORKFLOW.contains("scripts/release/make-latest-json.py"));
+    assert!(RELEASE_WORKFLOW.contains("artifacts/latest.json"));
+    assert!(!CI_WORKFLOW.contains("TAURI_SIGNING"));
+}
+
+#[test]
 fn updater_uses_one_https_endpoint_and_requires_signed_versions() {
     let conf: serde_json::Value = serde_json::from_str(TAURI_CONF).expect("json");
     let updater = conf["plugins"]["updater"].as_object().expect("updater");

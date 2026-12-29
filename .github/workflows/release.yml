@@ -1,7 +1,8 @@
 # Installer packaging only. This is not CI.
 # Push/PR to main still uses ci.yml (`--no-bundle`) and never builds installers.
 # Tags `v*` (example: v0.1.0) validate version + exact-SHA CI, then build NSIS
-# + .deb and open a GitHub Release draft.
+# + .deb, sign them for the in-app updater, and open a GitHub Release draft.
+# Publishing a stable draft offers the update to every installed app.
 # workflow_dispatch from a branch validates internal versions and the same SHA
 # CI barrier, then builds Actions artifacts without publishing.
 # Semver prerelease versions (0.1.0-rc.1) mark the draft as prerelease; stable
@@ -144,16 +145,40 @@ jobs:
       contents: write
 
     steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+
+      # No dependency script runs in the job that holds the signing key.
+      - run: npm ci --ignore-scripts
+
       - uses: actions/download-artifact@v4
         with:
           pattern: installer-*
           merge-multiple: true
           path: artifacts
 
+      - name: Sign installers for the updater
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          for file in artifacts/*.exe artifacts/*.deb; do
+            npx --no-install tauri signer sign --app-version "$VERSION" "$file"
+          done
+
+      - name: Update manifest
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: python3 scripts/release/make-latest-json.py --dir artifacts --version "$VERSION"
+
       - name: Checksums
         run: |
           cd artifacts
-          sha256sum * | tee SHA256SUMS.txt
+          sha256sum *.exe *.deb latest.json | tee SHA256SUMS.txt
 
       - uses: softprops/action-gh-release@v2
         with:
@@ -166,14 +191,15 @@ jobs:
           files: |
             artifacts/*.exe
             artifacts/*.deb
+            artifacts/latest.json
             artifacts/SHA256SUMS.txt
           body: |
-            Unsigned installers for this tag. Inspect the attached files, then
-            publish this draft manually. Signing, updater, Store, and SmartScreen
-            remain out of scope.
+            Inspect the attached files, then publish this draft manually.
+            Publishing a stable version offers it to every installed RngKit
+            0.2.0 or later through `latest.json`.
 
             - **Windows:** per-user NSIS setup. Windows may warn because the
-              package is unsigned. Internet is required if WebView2 is missing;
+              package has no Windows code signature. Internet is required if WebView2 is missing;
               setup downloads it instead of embedding the runtime.
             - **Linux:** amd64 `.deb` built on Ubuntu 22.04. This package is not
               Linux hardware acceptance. It does not install udev rules or run

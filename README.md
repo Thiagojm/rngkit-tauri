@@ -78,7 +78,7 @@ The generated XLSX: per-sample data and the cumulative Z chart.
 
 - A built-in guide covering quick start, choosing a source, device setup,
   collecting and stopping safely, creating reports, combining files,
-  understanding the chart, common problems, and file formats.
+  understanding the chart, common problems, updates, and file formats.
 - **Open device setup folder** opens the driver and permission kit that ships
   with the app (see [Device setup](#device-setup)).
 - Choose a System, Light, or Dark theme in the top bar.
@@ -112,6 +112,21 @@ Download the latest version from the
   below. Formal Linux hardware validation is still pending.
 
 Each release also includes `SHA256SUMS.txt` for checking your download.
+
+### Updates
+
+Version 0.1.0 cannot update itself: install the next version by hand once.
+From 0.2.0 on, an installed RngKit checks for a newer version when it opens and
+shows a notice. Nothing is downloaded until you select **Update now**, which is
+unavailable while a session or file job is running. RngKit then closes, installs
+the update, and opens again; your settings and recordings are kept. On Linux,
+the system asks for an administrator password. You can also use **Help → Version
+and updates → Check for updates**.
+
+The check asks GitHub for one public file, so GitHub sees your IP address, as
+with any download. RngKit sends no session data. Without internet, it works
+normally. An update is installed only if its signature matches the key built
+into the app.
 
 ### Device setup
 
@@ -222,7 +237,10 @@ installers only for tags `v*` (draft GitHub Release) or manual
 `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, and the
 lockfiles, plus a successful `ci.yml` run on that exact SHA. Branch dispatch
 checks the same files and SHA without a tag. Publishing the draft is a separate
-click. Ubuntu packaging is not Linux hardware acceptance.
+click, and publishing a stable version offers it to every installed app. The
+draft job signs both installers with the repository secrets
+`TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` and attaches
+`latest.json`, the file the app reads. Ubuntu packaging is not Linux hardware acceptance.
 
 ## Packaging
 
@@ -230,8 +248,8 @@ v1 ships an unsigned per-user English NSIS installer (`.exe`) without embedded
 WebView2. Setup downloads and installs WebView2 if missing, requiring internet
 in that case. This replaces the offline installer (about 203 MB extra in the
 2026-09-11 payload). Linux uses an amd64 `.deb` built on Ubuntu 22.04.
-The `.deb` does not install udev rules. Signing,
-SmartScreen, updater, and Store remain out of scope. Uninstall must leave user
+The `.deb` does not install udev rules. Windows code signing, SmartScreen, and
+Store remain out of scope; the updater signature is separate from them. Uninstall must leave user
 session output intact.
 
 ```text
