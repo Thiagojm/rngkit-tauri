@@ -16,6 +16,7 @@
   import Navigation from './Navigation.svelte';
   import OperationOutcomeDialog from './OperationOutcomeDialog.svelte';
   import ThemeControl from './ThemeControl.svelte';
+  import UpdateBanner from './UpdateBanner.svelte';
 
   $effect(() => {
     applyTheme(appState.theme);
@@ -65,6 +66,7 @@
       {/if}
     </div>
   </header>
+  <UpdateBanner />
   <div class="flex min-h-0 min-w-0 flex-1">
     <Navigation />
     <main

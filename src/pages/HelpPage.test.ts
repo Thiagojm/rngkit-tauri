@@ -131,7 +131,7 @@ describe('HelpPage', () => {
     const links = screen
       .getByRole('navigation', { name: 'On this page' })
       .querySelectorAll('a');
-    expect(links).toHaveLength(8);
+    expect(links).toHaveLength(9);
     for (const link of links) {
       const target = document.querySelector(link.getAttribute('href')!);
       expect(target?.textContent?.trim()).toBe(link.textContent?.trim());

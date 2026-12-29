@@ -115,6 +115,31 @@ export const copy = {
     combine:
       'Add CSV files that share the same sample size and interval. RngKit joins them into a new file and never changes the originals.',
   },
+  update: {
+    region: 'Update',
+    available: (version: string) => `RngKit ${version} is available.`,
+    availableDetail: (current: string) =>
+      `You have ${current}. RngKit will close to install it and then open again.`,
+    installing: (version: string) =>
+      `Downloading and installing RngKit ${version}…`,
+    failed: 'The update was not installed. Your current version still works.',
+    password: 'Your system will ask for an administrator password.',
+    install: 'Update now',
+    retry: 'Try again',
+    releaseNotes: 'Release notes',
+    downloadPage: 'Open download page',
+    later: 'Later',
+    heading: 'Version and updates',
+    installed: (version: string) => `RngKit ${version} is installed.`,
+    privacy:
+      'When it opens, RngKit asks GitHub whether a newer version exists. It sends no session data. Without internet, RngKit works normally.',
+    check: 'Check for updates',
+    checking: 'Checking for updates…',
+    upToDate: 'You have the latest version.',
+    checkFailed:
+      'Could not check for updates. Check your internet connection and try again.',
+    unsupported: 'Updates are available only in the installed app.',
+  },
   metrics: {
     samples: 'Samples',
     elapsed: 'Elapsed',

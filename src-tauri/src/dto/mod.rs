@@ -8,5 +8,5 @@ pub use state::{
     AppStateDto, CollectionEventDto, CollectionSnapshot, CollectionState, CombineInputRow,
     CombineResult, CombineSnapshot, FileJobState, OutcomeActionId, OutcomeNotice, OutcomeOperation,
     OutcomePathRow, OutcomeSeverity, ReportPreview, ReportsSnapshot, SourceCandidateDto,
-    ThemePreference,
+    ThemePreference, UpdatePhase, UpdateSnapshot,
 };

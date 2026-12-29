@@ -9,6 +9,7 @@ pub mod lifecycle;
 pub mod preferences;
 pub mod reports;
 pub mod state;
+pub mod updates;
 
 #[cfg(debug_assertions)]
 pub mod dev;

@@ -77,5 +77,15 @@
         "depends": ["libusb-1.0-0"]
       }
     }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IENDNzZFMzEzQzY1MDBBRjcKUldUM0NsREdFK04yekZQNWtwWTBkMGExOTg3OFBmQnVCUUUzclVkZmRJRHh1T3ZWYkcraSs3R2cK",
+      "endpoints": [
+        "https://github.com/Thiagojm/rngkit-tauri/releases/latest/download/latest.json"
+      ],
+      "requireSignedVersion": true,
+      "windows": { "installMode": "passive" }
+    }
   }
 }

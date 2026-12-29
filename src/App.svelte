@@ -4,7 +4,7 @@
   import { appState } from './state/app-state.svelte';
 
   onMount(() => {
-    void appState.hydrate();
+    void appState.hydrate().then(() => appState.checkForUpdate());
     let disposed = false;
     let unlisten: (() => void) | undefined;
     void appState.listenForClose().then((stop) => {

@@ -425,6 +425,35 @@ fn ci_is_locked_and_skips_hardware_and_installer() {
 }
 
 #[test]
+fn updater_uses_one_https_endpoint_and_requires_signed_versions() {
+    let conf: serde_json::Value = serde_json::from_str(TAURI_CONF).expect("json");
+    let updater = conf["plugins"]["updater"].as_object().expect("updater");
+    assert_eq!(
+        updater["endpoints"],
+        serde_json::json!([
+            "https://github.com/Thiagojm/rngkit-tauri/releases/latest/download/latest.json"
+        ])
+    );
+    assert_eq!(updater["requireSignedVersion"], true);
+    assert!(
+        updater["pubkey"]
+            .as_str()
+            .is_some_and(|key| !key.is_empty())
+    );
+    let mut options: Vec<_> = updater.keys().map(String::as_str).collect();
+    options.sort_unstable();
+    // Pins the options, so no `dangerous*` or `allowDowngrades` can slip in.
+    assert_eq!(
+        options,
+        ["endpoints", "pubkey", "requireSignedVersion", "windows"]
+    );
+    assert_eq!(
+        rngkit_lib::updates::DOWNLOAD_PAGE,
+        "https://github.com/Thiagojm/rngkit-tauri/releases/latest"
+    );
+}
+
+#[test]
 fn nsis_bundle_is_unsigned_per_user_english_downloads_webview_if_missing() {
     let conf: serde_json::Value = serde_json::from_str(TAURI_CONF).expect("json");
     let identifier = conf["identifier"].as_str().expect("identifier");

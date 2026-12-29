@@ -61,7 +61,7 @@ function snapshot(
   extras: Partial<
     Pick<
       AppSnapshot,
-      'fileJob' | 'reports' | 'combine' | 'theme' | 'diagnostics'
+      'fileJob' | 'reports' | 'combine' | 'theme' | 'diagnostics' | 'update'
     >
   > = {},
 ): AppSnapshot {
@@ -74,6 +74,11 @@ function snapshot(
     preferencesWarning: null,
     diagnostics: extras.diagnostics ?? [],
     pendingOutcome: null,
+    update: extras.update ?? {
+      currentVersion: '0.1.0',
+      availableVersion: null,
+      phase: 'idle',
+    },
   };
 }
 

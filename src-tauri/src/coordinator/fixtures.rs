@@ -195,6 +195,7 @@ fn snapshot(
         preferences_warning: None,
         diagnostics: Vec::new(),
         pending_outcome: None,
+        update: crate::dto::UpdateSnapshot::idle(),
     }
 }
 

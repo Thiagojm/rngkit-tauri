@@ -33,8 +33,22 @@
     ['help-combining-files', 'Combining files'],
     ['help-understanding-chart', 'Understanding the chart'],
     ['help-common-problems', 'Common problems'],
+    ['help-updates', copy.update.heading],
     ['help-file-formats', 'File formats and version details'],
   ];
+
+  const update = $derived(appState.snapshot.update);
+  const updateResult = $derived(
+    update.phase === 'checking'
+      ? copy.update.checking
+      : update.phase === 'upToDate'
+        ? copy.update.upToDate
+        : update.phase === 'checkFailed' && appState.updateCheckRequested
+          ? copy.update.checkFailed
+          : update.availableVersion
+            ? copy.update.available(update.availableVersion)
+            : '',
+  );
 
   function goToTopic(event: MouseEvent, id: string): void {
     event.preventDefault();
@@ -555,6 +569,24 @@
         </div>
       </section>
 
+      <section class="flex flex-col gap-2" aria-labelledby="help-updates">
+        <h2 tabindex="-1" id="help-updates" class="text-lg font-medium">
+          {copy.update.heading}
+        </h2>
+        <p>{copy.update.installed(update.currentVersion)}</p>
+        <p>{copy.update.privacy}</p>
+        <Button
+          disabled={['idle', 'checking', 'installing'].includes(update.phase)}
+          disabledReason={update.phase === 'idle'
+            ? copy.update.unsupported
+            : ''}
+          onclick={() => appState.checkForUpdate(true)}
+        >
+          {copy.update.check}
+        </Button>
+        <p role="status">{updateResult}</p>
+      </section>
+
       <section class="flex flex-col gap-2" aria-labelledby="help-file-formats">
         <h2 tabindex="-1" id="help-file-formats" class="text-lg font-medium">
           File formats and version details
@@ -589,7 +621,7 @@
                 the same kind.
               </li>
             </ul>
-            <p>RngKit application 0.1.0.</p>
+            <p>RngKit application {update.currentVersion}.</p>
             <p>
               Library revision <code>{RNGKIT_CORE_REVISION}</code>.
             </p>

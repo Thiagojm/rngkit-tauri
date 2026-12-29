@@ -25,6 +25,7 @@ rngkit-analysis = { git = "https://github.com/Thiagojm/rngkit-core", rev = "cbb0
 rngkit-recording = { git = "https://github.com/Thiagojm/rngkit-core", rev = "cbb04080096d86f9181735d7e92dde3a57966344" }
 rngkit-engine = { git = "https://github.com/Thiagojm/rngkit-core", rev = "cbb04080096d86f9181735d7e92dde3a57966344" }
 rngkit-xlsx = { git = "https://github.com/Thiagojm/rngkit-core", rev = "cbb04080096d86f9181735d7e92dde3a57966344" }
+tauri-plugin-updater = { version = "2.14.1", default-features = false, features = ["rustls-tls", "system-proxy"] }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "=0.101.0", features = ["Win32_Storage_FileSystem"] }

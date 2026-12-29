@@ -2,6 +2,7 @@ import { isTauri } from '@tauri-apps/api/core';
 import {
   acknowledgeOutcome as requestAcknowledgeOutcome,
   applyDevScenario,
+  checkForUpdate as requestUpdateCheck,
   chooseCsvInputs,
   clearCombineInputs,
   chooseOutputFolder,
@@ -11,6 +12,7 @@ import {
   generateDerived,
   generateReport,
   getAppState,
+  installUpdate as requestUpdateInstall,
   listenCloseRequested,
   openDerivedFolder,
   openCollectionWorkingFolder,
@@ -92,6 +94,8 @@ export class AppViewState {
   startupDiscoveryStarted = false;
   localOutcome = $state<OutcomeNotice | null>(null);
   dismissedOutcomeId = $state<number | null>(null);
+  updateDismissed = $state(false);
+  updateCheckRequested = $state(false);
   chartSeries = new ChartSeries();
   chartVersion = $state(0);
 
@@ -177,6 +181,45 @@ export class AppViewState {
     }
     if (isActiveCollection(snapshot)) {
       void this.reconcileReloadedSession(generation);
+    }
+  }
+
+  /** The startup check stays silent; one the user asks for shows its result. */
+  async checkForUpdate(manual = false): Promise<void> {
+    if (manual) {
+      this.updateCheckRequested = true;
+      this.updateDismissed = false;
+      this.setUpdatePhase('checking');
+    }
+    try {
+      this.mergeUpdate(await requestUpdateCheck());
+    } catch {
+      this.setUpdatePhase('checkFailed');
+    }
+  }
+
+  async installUpdate(): Promise<void> {
+    if (!this.controls.installUpdate.enabled) {
+      return;
+    }
+    this.setUpdatePhase('installing');
+    this.backendSnapshot.fileJob = 'updating';
+    try {
+      this.mergeUpdate(await requestUpdateInstall());
+    } catch {
+      this.mergeUpdate(await getAppState());
+    }
+  }
+
+  private setUpdatePhase(phase: AppSnapshot['update']['phase']): void {
+    this.backendSnapshot.update.phase = phase;
+  }
+
+  /** Takes only the update state, so a slow answer cannot undo newer session state. */
+  private mergeUpdate({ update, fileJob }: AppSnapshot): void {
+    this.backendSnapshot.update = update;
+    if (this.backendSnapshot.fileJob === 'updating') {
+      this.backendSnapshot.fileJob = fileJob;
     }
   }
 
@@ -1063,6 +1106,8 @@ export class AppViewState {
     this.closePrompt = 'none';
     this.diagnosticsCopied = false;
     this.localOutcome = null;
+    this.updateDismissed = false;
+    this.updateCheckRequested = false;
     this.dismissedOutcomeId = null;
     this.reconcile(cloneSnapshot(DEFAULT_SCENARIO));
     this.chartSeries.clear();

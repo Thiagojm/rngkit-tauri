@@ -309,6 +309,26 @@ export async function openDeviceSetupFolder(): Promise<AppSnapshot> {
   return getAppState();
 }
 
+export async function checkForUpdate(): Promise<AppSnapshot> {
+  if (isTauri()) {
+    return invoke<AppSnapshot>('check_for_update');
+  }
+  return getAppState();
+}
+
+export async function installUpdate(): Promise<AppSnapshot> {
+  if (isTauri()) {
+    return invoke<AppSnapshot>('install_update');
+  }
+  return getAppState();
+}
+
+export async function openDownloadPage(): Promise<void> {
+  if (isTauri()) {
+    await invoke('open_download_page');
+  }
+}
+
 function formatMockDiagnostics(snapshot: AppSnapshot): string {
   if (snapshot.diagnostics.length === 0) {
     return 'RngKit diagnostics\nNo diagnostic records.';
