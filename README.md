@@ -239,15 +239,11 @@ npm run tauri -- build --bundles nsis -- --locked
 npm run tauri -- build --bundles deb -- --locked
 ```
 
-Build sizes, checksums, and installer test evidence are recorded in
-[`docs/PROJECT_CONTEXT.md`](docs/PROJECT_CONTEXT.md).
-
 ## Project history
 
-Current state, validation evidence, and the previous README status notes are in
-[`docs/PROJECT_CONTEXT.md`](docs/PROJECT_CONTEXT.md). Durable decisions are in
-[`docs/DECISIONS.md`](docs/DECISIONS.md), the roadmap is in [`TODO.md`](TODO.md),
-and design specs and plans are under `docs/specs/` and `docs/plans/`.
+Current state, decisions, and next steps are in
+[`docs/CONTEXT.md`](docs/CONTEXT.md). Design specs and plans are under
+`docs/specs/` and `docs/plans/`.
 
 ## License
 
