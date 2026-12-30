@@ -42,18 +42,18 @@ RngKit is a Windows-first Tauri 2 + Svelte 5 desktop app that collects fixed-siz
 
 ## Where we are
 
-v0.2.0 is the first version with the updater; its [plan](plans/2026-12-29-auto-update-plan.md) records what was tested. 0.1.0 cannot update itself. The redesigned interface and the new icon are on `main`, not released. A second visual pass (Reports, Combine, and Help layouts, rewritten Help text) is on `feat/visual-polish`, checked only in the browser build.
+v0.2.0 is the first version with the updater; its [plan](plans/2026-12-29-auto-update-plan.md) records what was tested. 0.1.0 cannot update itself. The redesigned interface, the new icon, and the rewritten Help are on `main`; on Windows they were tested in the native window, with BitBabbler and TrueRNG sessions. 0.3.0 is being prepared with them and is not published.
 
 ## Next
 
-1. The user checks the redesign, including `feat/visual-polish`, in the native window. Do not release 0.3.0 until the user asks: they chose to wait.
-2. The user installs 0.2.0 by hand on Ubuntu (Windows is done); 0.3.0 will be the first real update on both.
+1. Release 0.3.0 with the user's approval: tag, inspect the draft, publish.
+2. 0.3.0 is the first real update: check it on Windows from the installed 0.2.0, and on Ubuntu after the user installs 0.2.0 there by hand.
 
 Pending tests:
 - Updating on Linux (password prompt, install, reopen) and updating from a real GitHub release.
 - NSIS with WebView2 present, missing, and offline when present; Help kit as standard user; uninstall preserving session data.
 - Linux hardware: both devices after login/reconnect, repeated setup, unrelated FTDI unchanged.
-- The redesign on Linux and in a native session with real devices.
+- The redesign on Linux; on Windows, the native window at 800x600.
 - Remaining open/folder actions, display scaling, screen reader, symlink privileges, native 100k/1M chart.
 
 Deferred:
