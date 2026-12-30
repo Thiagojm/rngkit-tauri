@@ -22,11 +22,12 @@
 - **User decisions after testing (2026-12-29):** the user asked the agent to run
   the final test, then merge and release. Startup notice, update, reopening, and
   offline start passed. Both GitHub secrets exist.
-- **Pending:** updating on Linux and from a real GitHub release, never run.
+- **Real update:** on 2026-12-30 the user updated the installed 0.2.0 to 0.3.0 on
+  Windows from the GitHub release; settings and recordings were kept.
+- **Pending:** updating on Linux, never run.
 - **Installed:** 0.2.0 on Windows over a removed 0.1.0; its check against GitHub
   reported the latest version, with preferences and recordings unchanged.
-- **Next action:** install 0.2.0 on Ubuntu, then prove the update with the next
-  release.
+- **Next action:** install 0.2.0 on Ubuntu, then update it to 0.3.0.
 
 ## Goal and out of scope
 

@@ -2,7 +2,7 @@
 
 ## What it is
 
-RngKit is a Windows-first Tauri 2 + Svelte 5 desktop app that collects fixed-size samples from one selected source (BitBabbler, TrueRNG, RDSEED, PseudoRNG), shows cumulative Z live, records sessions, writes XLSX reports, and combines compatible CSVs. v0.2.0 is published on GitHub (unsigned Windows NSIS and amd64 `.deb`).
+RngKit is a Windows-first Tauri 2 + Svelte 5 desktop app that collects fixed-size samples from one selected source (BitBabbler, TrueRNG, RDSEED, PseudoRNG), shows cumulative Z live, records sessions, writes XLSX reports, and combines compatible CSVs. v0.3.0 is published on GitHub (unsigned Windows NSIS and amd64 `.deb`).
 
 ## Map
 
@@ -42,15 +42,14 @@ RngKit is a Windows-first Tauri 2 + Svelte 5 desktop app that collects fixed-siz
 
 ## Where we are
 
-v0.2.0 is the first version with the updater; its [plan](plans/2026-12-29-auto-update-plan.md) records what was tested. 0.1.0 cannot update itself. The redesigned interface, the new icon, and the rewritten Help are on `main`; on Windows they were tested in the native window, with BitBabbler and TrueRNG sessions. 0.3.0 is being prepared with them and is not published.
+v0.2.0 is the first version with the updater; its [plan](plans/2026-12-29-auto-update-plan.md) records what was tested. 0.1.0 cannot update itself. v0.3.0 (2026-12-30) brings the redesigned interface, the new icon, and the rewritten Help, tested on Windows in the native window with BitBabbler and TrueRNG sessions. The user updated the installed 0.2.0 to it with **Update now**: the app reopened with settings and recordings kept. Windows may show the old shortcut icon until its icon cache refreshes.
 
 ## Next
 
-1. Release 0.3.0 with the user's approval: tag, inspect the draft, publish.
-2. 0.3.0 is the first real update: check it on Windows from the installed 0.2.0, and on Ubuntu after the user installs 0.2.0 there by hand.
+1. The user installs 0.2.0 by hand on Ubuntu, then updates it to 0.3.0 from the app.
 
 Pending tests:
-- Updating on Linux (password prompt, install, reopen) and updating from a real GitHub release.
+- Updating on Linux (password prompt, install, reopen).
 - NSIS with WebView2 present, missing, and offline when present; Help kit as standard user; uninstall preserving session data.
 - Linux hardware: both devices after login/reconnect, repeated setup, unrelated FTDI unchanged.
 - The redesign on Linux; on Windows, the native window at 800x600.
