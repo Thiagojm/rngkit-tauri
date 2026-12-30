@@ -19,7 +19,7 @@ export const copy = {
     raw: '0 - Raw',
   },
   sampleBits: 'Sample size (bits)',
-  sampleInterval: 'Sample interval (seconds)',
+  sampleInterval: 'Interval (seconds)',
   outputRoot: 'Output folder',
   noOutputFolder: 'No output folder selected. Choose a folder to continue.',
   entropySource: 'Entropy source',
@@ -42,6 +42,7 @@ export const copy = {
   startAnother: 'Start another session',
   openSessionFolder: 'Open session folder',
   chooseReportInput: 'Choose input',
+  chooseAnotherInput: 'Choose another file',
   generateReport: 'Generate report',
   openReport: 'Open report',
   openContainingFolder: 'Open containing folder',
@@ -105,15 +106,74 @@ export const copy = {
     empty: 'No diagnostics are available.',
   },
   noSources:
-    'Sources are discovered automatically on startup. Refresh to search again. Nothing is selected automatically.',
-  noReportInput: 'No report input selected.',
-  noCombineInputs: 'No CSV files selected.',
+    'No source found yet. Connect your device and select Refresh sources. RngKit never selects a source for you.',
+  noReportInput: 'Choose a recording to start',
+  noCombineInputs: 'Add two or more CSV files',
   status: 'Status',
   intro: {
+    help: 'Learn the app in three steps, or jump to the question you have.',
+    collect: 'Record samples from one source and watch the balance live.',
     reports:
-      'Choose a session, combined file, or CSV/BIN file. RngKit saves an Excel (XLSX) report next to it.',
+      'Turn a recording into an Excel (XLSX) report, saved next to the original file.',
     combine:
-      'Add CSV files that share the same sample size and interval. RngKit joins them into a new file and never changes the originals.',
+      'Join CSV recordings into one new file, in time order. The originals never change.',
+  },
+  howItWorks: 'How this works',
+  running: {
+    generatingReport: 'Generating the report…',
+    combining: 'Creating the combined file…',
+  },
+  reports: {
+    emptyBody:
+      'Pick any file from a session folder, a combined file, or a single CSV or BIN file. You can check the details before anything is saved.',
+    insideTitle: 'What you get',
+    inside: [
+      {
+        icon: 'table',
+        title: 'Summary sheet',
+        text: 'Source, settings, totals, and the final Z.',
+      },
+      {
+        icon: 'reports',
+        title: 'Samples sheet',
+        text: 'Every sample with its time, count of 1 bits, and cumulative values.',
+      },
+      {
+        icon: 'chart',
+        title: 'Z chart',
+        text: 'Cumulative Z with guide lines at zero and ±1.96.',
+      },
+    ],
+    readOnly: 'Your recording is only read, never changed.',
+    exists: 'Report already exists',
+    ready: 'Ready to generate',
+    existsNote:
+      'An XLSX file already exists. Generate report asks before replacing it.',
+  },
+  combine: {
+    emptyBody:
+      'Files can come from different folders. RngKit checks them and shows any problem before it creates the new file.',
+    rules: [
+      {
+        icon: 'check',
+        title: 'Must match',
+        text: 'Sample size and interval, exactly.',
+      },
+      {
+        icon: 'combine',
+        title: 'May differ',
+        text: 'Source, fold, and format: current or legacy v3 CSV.',
+      },
+      {
+        icon: 'alert',
+        title: 'Not accepted',
+        text: 'BIN files, or time ranges that overlap.',
+      },
+    ],
+    listTitle: 'Input files',
+    compatible: 'These files are compatible.',
+    created: 'New file created',
+    timeline: 'Timeline',
   },
   update: {
     region: 'Update',
@@ -159,3 +219,10 @@ export const FOLD_OPTIONS = [
   { value: 3, label: '3' },
   { value: 4, label: '4' },
 ] as const;
+
+export function foldLabel(fold: number | null): string {
+  if (fold === null) return '—';
+  return (
+    FOLD_OPTIONS.find((option) => option.value === fold)?.label ?? String(fold)
+  );
+}

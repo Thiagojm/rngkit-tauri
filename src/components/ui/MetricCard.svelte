@@ -7,7 +7,7 @@
 </script>
 
 <div
-  class="flex min-w-0 flex-col justify-between rounded-md bg-surface px-3 py-2 {large
+  class="flex min-w-0 flex-col justify-between rounded-lg bg-surface px-3 py-2 {large
     ? 'col-span-2'
     : ''}"
 >
@@ -15,7 +15,7 @@
   <p
     data-testid="metric-value"
     class="whitespace-nowrap font-mono tabular-nums {large
-      ? 'text-3xl text-action-hover'
+      ? 'text-3xl font-semibold text-action-hover'
       : 'text-lg text-text'}"
   >
     {value}

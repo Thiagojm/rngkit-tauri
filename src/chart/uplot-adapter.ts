@@ -378,6 +378,7 @@ export function createChartAdapter(options: ChartAdapterOptions): ChartAdapter {
           label: options.labels.xAxis,
           stroke: () => cssColor(host, '--color-chart-axis', '#4a5a70'),
           grid: {
+            width: 1,
             stroke: () => cssColor(host, '--color-chart-grid', '#c5d0de'),
           },
           ticks: {
@@ -393,6 +394,7 @@ export function createChartAdapter(options: ChartAdapterOptions): ChartAdapter {
           labelSize: 20,
           stroke: () => cssColor(host, '--color-chart-axis', '#4a5a70'),
           grid: {
+            width: 1,
             stroke: () => cssColor(host, '--color-chart-grid', '#c5d0de'),
           },
           ticks: {

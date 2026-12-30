@@ -77,6 +77,8 @@ function isActiveCollection(snapshot: AppSnapshot): boolean {
   );
 }
 
+export type RunningJob = 'generatingReport' | 'combining';
+
 export class AppViewState {
   destination = $state<Destination>('collect');
   helpFocusId = $state<string | null>(null);
@@ -106,7 +108,14 @@ export class AppViewState {
       selectedToken: this.selectedToken,
     },
   });
-  controls = $derived(deriveControls(this.snapshot));
+  /** The report or combine job this window started and is waiting for. */
+  runningJob = $state<RunningJob | null>(null);
+  controls = $derived(
+    deriveControls({
+      ...this.snapshot,
+      fileJob: this.runningJob ?? this.snapshot.fileJob,
+    }),
+  );
   outcome = $derived.by(() => {
     if (this.localOutcome) {
       return this.localOutcome;
@@ -326,8 +335,9 @@ export class AppViewState {
     this.destination = id;
   }
 
-  openDeviceSetup(): void {
-    this.helpFocusId = 'help-device-setup';
+  /** Opens Help at one of its headings. */
+  openHelp(headingId: string): void {
+    this.helpFocusId = headingId;
     this.destination = 'help';
   }
 
@@ -397,6 +407,19 @@ export class AppViewState {
         error,
         'preferencesWarning',
       );
+    }
+  }
+
+  private async runFileJob(
+    job: RunningJob,
+    action: () => Promise<AppSnapshot>,
+  ): Promise<void> {
+    if (this.runningJob) return;
+    this.runningJob = job;
+    try {
+      await this.runDraftCommand(action, (snapshot) => snapshot);
+    } finally {
+      this.runningJob = null;
     }
   }
 
@@ -934,10 +957,7 @@ export class AppViewState {
       return;
     }
     if (isTauri()) {
-      void this.runDraftCommand(
-        () => generateReport(),
-        (snapshot) => snapshot,
-      );
+      void this.runFileJob('generatingReport', () => generateReport());
       return;
     }
     this.replaceDialogOpen = false;
@@ -953,10 +973,7 @@ export class AppViewState {
   confirmReplaceReport(): void {
     this.replaceDialogOpen = false;
     if (isTauri()) {
-      void this.runDraftCommand(
-        () => replaceReport(),
-        (snapshot) => snapshot,
-      );
+      void this.runFileJob('generatingReport', () => replaceReport());
       return;
     }
     const preview = this.snapshot.reports.preview;
@@ -1023,10 +1040,7 @@ export class AppViewState {
 
   createDerived(): void {
     if (isTauri()) {
-      void this.runDraftCommand(
-        () => createDerived(),
-        (snapshot) => snapshot,
-      );
+      void this.runFileJob('combining', () => createDerived());
     }
   }
 
@@ -1041,20 +1055,14 @@ export class AppViewState {
       return;
     }
     if (isTauri()) {
-      void this.runDraftCommand(
-        () => generateDerived(false),
-        (snapshot) => snapshot,
-      );
+      void this.runFileJob('generatingReport', () => generateDerived(false));
     }
   }
 
   confirmReplaceDerived(): void {
     this.replaceDialogOpen = false;
     if (isTauri()) {
-      void this.runDraftCommand(
-        () => generateDerived(true),
-        (snapshot) => snapshot,
-      );
+      void this.runFileJob('generatingReport', () => generateDerived(true));
     }
   }
 
@@ -1100,6 +1108,7 @@ export class AppViewState {
     this.loadGeneration += 1;
     this.destination = 'collect';
     this.helpFocusId = null;
+    this.runningJob = null;
     this.theme = 'system';
     this.scenarioId = DEFAULT_SCENARIO;
     this.replaceDialogOpen = false;

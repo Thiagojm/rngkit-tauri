@@ -127,9 +127,7 @@ test('renders the four-destination shell without hardware or mock-scenario contr
   await expect(
     page.getByText(/Homogeneous Combine output uses schema 2/),
   ).toBeVisible();
-  await expect(
-    page.getByText(/searches for sources automatically when the app opens/),
-  ).toBeVisible();
+  await expect(page.getByText(/looks for sources when it opens/)).toBeVisible();
   await expect(page.getByText(/YYYYMMDDTHHMMSS/)).toBeVisible();
   await expect(page.getByText('unexpected_failure')).toBeVisible();
   await expect(

@@ -5,7 +5,7 @@ import { MOCK_SCENARIOS } from './mock-scenarios';
 describe('AppViewState Help Device setup focus', () => {
   it('records a transient Device setup target and consumes it on ordinary navigation', () => {
     const state = new AppViewState();
-    state.openDeviceSetup();
+    state.openHelp('help-device-setup');
     expect(state.destination).toBe('help');
     expect(state.helpFocusId).toBe('help-device-setup');
     state.showDestination('help');

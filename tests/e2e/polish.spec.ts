@@ -125,7 +125,7 @@ test('Combine empty state hides the list and result actions', async ({
   await expect(page.getByText(copy.noCombineInputs)).toBeVisible();
   await expect(
     page.getByRole('button', { name: copy.createDerived }),
-  ).toBeDisabled();
+  ).toHaveCount(0);
   await expect(
     page.getByRole('button', { name: copy.openCombinedFolder }),
   ).toHaveCount(0);

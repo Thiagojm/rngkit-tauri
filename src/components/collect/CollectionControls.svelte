@@ -32,7 +32,7 @@
     disabledReason={controls.stop.reason}
     onclick={() => appState.stopCollection()}
   >
-    <span aria-hidden="true">■</span>
+    <Icon name="stop" />
     {copy.stop}
   </Button>
 {/if}

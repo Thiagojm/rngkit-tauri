@@ -77,8 +77,9 @@ The generated XLSX: per-sample data and the cumulative Z chart.
 ![Help screen](docs/screenshots/help.png)
 
 - A built-in guide covering quick start, choosing a source, device setup,
-  collecting and stopping safely, creating reports, combining files,
-  understanding the chart, common problems, updates, and file formats.
+  collecting and stopping safely, understanding the chart and its numbers,
+  creating reports, combining files, common problems, updates, and file
+  formats. **How this works** on each screen opens the matching topic.
 - **Open device setup folder** opens the driver and permission kit that ships
   with the app (see [Device setup](#device-setup)).
 - Choose a System, Light, or Dark theme in the top bar.

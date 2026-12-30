@@ -3,8 +3,8 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use tauri::{AppHandle, Runtime, State};
-use tauri_plugin_dialog::DialogExt;
+use tauri::{AppHandle, Manager, Runtime, State};
+use tauri_plugin_dialog::{DialogExt, FileDialogBuilder};
 
 use crate::coordinator::AppCoordinator;
 use crate::dto::AppStateDto;
@@ -28,41 +28,41 @@ impl<R: Runtime> LiveFolderPicker<R> {
     pub fn new(app: AppHandle<R>) -> Self {
         Self { app }
     }
+
+    /// Owned by the main window, so the app cannot start another action while it is open.
+    fn dialog(&self, title: &str, current: Option<&Path>) -> FileDialogBuilder<R> {
+        let mut builder = self.app.dialog().file().set_title(title);
+        if let Some(window) = self.app.get_webview_window("main") {
+            builder = builder.set_parent(&window);
+        }
+        if let Some(directory) = current.filter(|path| path.is_dir()) {
+            builder = builder.set_directory(directory);
+        }
+        builder
+    }
 }
 
 impl<R: Runtime> FolderPicker for LiveFolderPicker<R> {
     fn pick_folder(&self, title: &str, current: Option<&Path>) -> Option<PathBuf> {
-        let mut builder = self.app.dialog().file().set_title(title);
-        if let Some(directory) = current.filter(|path| path.is_dir()) {
-            builder = builder.set_directory(directory);
-        }
-        builder.blocking_pick_folder()?.into_path().ok()
+        self.dialog(title, current)
+            .blocking_pick_folder()?
+            .into_path()
+            .ok()
     }
 
     fn pick_file(&self, title: &str, current: Option<&Path>) -> Option<PathBuf> {
-        let mut builder = self
-            .app
-            .dialog()
-            .file()
-            .set_title(title)
-            .add_filter("RngKit input", &["csv", "bin", "json"]);
-        if let Some(directory) = current.filter(|path| path.is_dir()) {
-            builder = builder.set_directory(directory);
-        }
-        builder.blocking_pick_file()?.into_path().ok()
+        self.dialog(title, current)
+            .add_filter("RngKit input", &["csv", "bin", "json"])
+            .blocking_pick_file()?
+            .into_path()
+            .ok()
     }
 
     fn pick_files(&self, title: &str, current: Option<&Path>) -> Option<Vec<PathBuf>> {
-        let mut builder = self
-            .app
-            .dialog()
-            .file()
-            .set_title(title)
-            .add_filter("RngKit CSV", &["csv"]);
-        if let Some(directory) = current.filter(|path| path.is_dir()) {
-            builder = builder.set_directory(directory);
-        }
-        let files = builder.blocking_pick_files()?;
+        let files = self
+            .dialog(title, current)
+            .add_filter("RngKit CSV", &["csv"])
+            .blocking_pick_files()?;
         let mut paths = Vec::with_capacity(files.len());
         for file in files {
             paths.push(file.into_path().ok()?);

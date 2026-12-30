@@ -36,7 +36,10 @@ describe('CollectPage', () => {
     await fireEvent.click(screen.getByRole('radio', { name: /PseudoRNG/ }));
 
     expect(appState.selectedToken).toBe('mock-pseudo-1');
-    expect(screen.getByText(/Selected source: PseudoRNG/)).toBeTruthy();
+    expect(screen.getByRole('radio', { name: /PseudoRNG/ })).toHaveProperty(
+      'checked',
+      true,
+    );
     expect(screen.queryByLabelText(copy.fold.label)).toBeNull();
   });
 

@@ -21,7 +21,7 @@
         <button
           type="button"
           class={[
-            'flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm font-medium',
+            'flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors',
             appState.destination === item.id
               ? 'bg-action-soft text-action-hover'
               : 'text-text-muted hover:bg-surface-muted hover:text-text',
@@ -32,7 +32,7 @@
             document.documentElement.scrollTop = 0;
           }}
         >
-          <Icon name={item.id} />
+          <Icon name={item.id} size="size-[1.125rem]" />
           {item.label}
         </button>
       </li>

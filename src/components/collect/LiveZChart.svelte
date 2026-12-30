@@ -79,8 +79,8 @@
 </script>
 
 <section class="flex min-w-0 flex-col gap-2" aria-labelledby="live-z-heading">
-  <div class="flex flex-wrap items-start gap-3">
-    <h3 id="live-z-heading" class="text-base font-semibold">
+  <div class="flex flex-wrap items-center gap-3">
+    <h3 id="live-z-heading" class="text-sm font-semibold">
       {copy.chart.title}
     </h3>
     <div class="ms-auto">
@@ -89,7 +89,7 @@
   </div>
 
   <div
-    class="relative min-h-[18rem] min-w-0 rounded-md border border-border bg-surface-raised px-0.5 py-1 @[32rem]/monitor:min-h-[20rem] @[32rem]/monitor:h-[min(42vh,30rem)] @[52rem]/collect:p-2"
+    class="relative min-h-[18rem] min-w-0 rounded-lg border border-border bg-surface-raised px-0.5 py-1 @[32rem]/monitor:min-h-[20rem] @[32rem]/monitor:h-[clamp(20rem,calc(100svh-31rem),44rem)] @[52rem]/collect:p-2"
   >
     <div
       bind:this={host}

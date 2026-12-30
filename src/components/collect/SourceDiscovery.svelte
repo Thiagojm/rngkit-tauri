@@ -23,7 +23,7 @@
   <button
     type="button"
     class="rounded-sm px-1 py-1 text-sm font-medium text-text-muted hover:bg-surface-muted hover:text-text"
-    onclick={() => appState.openDeviceSetup()}
+    onclick={() => appState.openHelp('help-device-setup')}
   >
     {copy.deviceSetup}
   </button>
