@@ -5,45 +5,33 @@ import { appState } from '../../state/app-state.svelte';
 import ReportsPage from '../../pages/ReportsPage.svelte';
 
 describe('ReportActions', () => {
-  it('keeps open disabled until a report exists', () => {
+  it('hides the open actions until a report exists', () => {
     appState.applyScenario('reportsPreview');
     render(ReportsPage);
+    expect(screen.queryByRole('button', { name: copy.openReport })).toBeNull();
     expect(
-      screen.getByRole('button', { name: copy.openReport }),
-    ).toHaveProperty('disabled', true);
+      screen.queryByRole('button', { name: copy.openContainingFolder }),
+    ).toBeNull();
   });
 
-  it('renders a shared disabled reason once below the group', () => {
-    appState.applyScenario('collecting');
+  it('shows one shared reason while file jobs are blocked', () => {
+    appState.applyScenario('reportsConflict');
+    appState.backendSnapshot.fileJob = 'combining';
     render(ReportsPage);
-    const ids = [
+    for (const name of [
       copy.generateReport,
       copy.openReport,
       copy.openContainingFolder,
       copy.openWorkingFolder,
-    ].map((name) =>
-      screen.getByRole('button', { name }).getAttribute('aria-describedby'),
+      copy.chooseAnotherInput,
+    ]) {
+      const button = screen.getByRole('button', { name });
+      expect(button).toHaveProperty('disabled', true);
+      expect(button.getAttribute('aria-describedby')).toBe('file-job-note');
+    }
+    expect(screen.getAllByText('A file job is already running.')).toHaveLength(
+      1,
     );
-    expect(ids[0]).toBeTruthy();
-    expect(new Set(ids).size).toBe(1);
-    const reason = document.getElementById(ids[0]!)!;
-    expect(reason.closest('button')).toBeNull();
-    const group = reason.parentElement!;
-    expect(
-      [...group.querySelectorAll('p')].filter(
-        (p) => p.textContent === reason.textContent,
-      ),
-    ).toHaveLength(1);
-  });
-
-  it('links distinct reasons to their own buttons', () => {
-    appState.applyScenario('reportsPreview');
-    render(ReportsPage);
-    const open = screen.getByRole('button', { name: copy.openReport });
-    expect(
-      document.getElementById(open.getAttribute('aria-describedby')!)
-        ?.textContent,
-    ).toContain('Open the report after a report is generated.');
   });
 
   it('opens the Cancel/Replace dialog instead of generating over a conflict', async () => {

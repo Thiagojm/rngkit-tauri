@@ -7,7 +7,6 @@
   import Field from '../ui/Field.svelte';
   import CollectionControls from './CollectionControls.svelte';
   import SourceDiscovery from './SourceDiscovery.svelte';
-  import Icon from '../ui/Icon.svelte';
   import SessionSummary from './SessionSummary.svelte';
 
   const collection = $derived(appState.snapshot.collection);
@@ -72,27 +71,24 @@
 
 <!-- The scroll margin keeps a focused field clear of the pinned Start and Stop. -->
 <section
-  class="@container/session [&_:is(input,select,button)]:scroll-mb-20 flex min-w-0 flex-col gap-3"
+  class="@container/session [&_:is(input,select,button)]:scroll-mb-20 card flex min-w-0 flex-col self-start"
   aria-labelledby="collect-config"
 >
-  <h2 id="collect-config" class="text-lg font-medium">Session</h2>
-  <div
-    class="flex flex-col gap-3 rounded-xl border border-border bg-surface-raised p-4"
-  >
+  <h2 id="collect-config" class="px-4 pt-4 pb-1 font-semibold">Session</h2>
+  <div class="flex flex-col gap-3 px-4 pt-2 pb-4">
     <SourceDiscovery />
   </div>
   {#if preferencesWarning}
-    <p class="text-sm text-text-muted" role="note">{preferencesWarning}</p>
+    <p class="px-4 pb-4 text-sm text-text-muted" role="note">
+      {preferencesWarning}
+    </p>
   {/if}
-  <div
-    class="flex flex-col gap-3 rounded-xl border border-border bg-surface-raised p-4"
-  >
-    <h3 class="text-sm font-medium">Sampling</h3>
-    <div class="grid gap-3 @[32rem]/session:grid-cols-2">
+  <div class="flex flex-col gap-3 border-t border-border p-4">
+    <div class="grid grid-cols-2 items-end gap-3">
       <Field id="sample-bits" label={copy.sampleBits}>
         <input
           id="sample-bits"
-          class="w-full rounded-md border border-border bg-surface px-2 py-1"
+          class="control"
           type="number"
           min="8"
           step="8"
@@ -108,7 +104,7 @@
       <Field id="sample-interval" label={copy.sampleInterval}>
         <input
           id="sample-interval"
-          class="w-full rounded-md border border-border bg-surface px-2 py-1"
+          class="control"
           type="number"
           min="1"
           step="1"
@@ -126,7 +122,7 @@
       <Field id="fold" label={copy.fold.label}>
         <select
           id="fold"
-          class="w-full rounded-md border border-border bg-surface px-2 py-1"
+          class="control"
           value={collection.fold ?? 0}
           disabled={!controls.configure.enabled || submitting}
           aria-describedby={lockNote}
@@ -139,9 +135,7 @@
       </Field>
     {/if}
   </div>
-  <div
-    class="flex flex-col gap-3 rounded-xl border border-border bg-surface-raised p-4"
-  >
+  <div class="border-t border-border p-4">
     <Field
       id="output-root"
       label={copy.outputRoot}
@@ -154,7 +148,6 @@
         describedBy={lockNote}
         onclick={() => appState.chooseOutputFolder()}
       >
-        <Icon name="folder" />
         {copy.chooseFolder}
       </Button>
       <Button
@@ -167,12 +160,12 @@
       </Button>
     </Field>
   </div>
+  <SessionSummary />
   <div
-    class="sticky bottom-0 [&_button]:scroll-mb-0! flex flex-col gap-2 bg-surface py-2"
+    class="sticky bottom-0 [&_button]:scroll-mb-0! flex flex-col gap-2 rounded-b-xl border-t border-border bg-surface-raised px-4 py-3"
   >
     <CollectionControls onStart={start} {submitting} />
   </div>
-  <SessionSummary />
 </section>
 
 <Dialog

@@ -1,20 +1,56 @@
-import { fireEvent, render, screen } from '@testing-library/svelte';
+import { clearMocks, mockIPC } from '@tauri-apps/api/mocks';
+import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import { copy } from '../copy';
+import { MOCK_SCENARIOS } from '../state/mock-scenarios';
 import { appState } from '../state/app-state.svelte';
 import ReportsPage from './ReportsPage.svelte';
 
 describe('ReportsPage', () => {
-  it('keeps generate disabled without a preview', () => {
+  it('offers only Choose input without a preview', () => {
     render(ReportsPage);
 
     expect(
-      screen.getByRole('button', { name: copy.generateReport }),
-    ).toHaveProperty('disabled', true);
+      screen.queryByRole('button', { name: copy.generateReport }),
+    ).toBeNull();
     expect(screen.getByText(copy.noReportInput)).toBeTruthy();
     expect(
       screen.getAllByRole('button', { name: copy.chooseReportInput }),
     ).toHaveLength(1);
+  });
+
+  it('shows progress and blocks file actions while a report is generated', async () => {
+    const host = globalThis as { isTauri?: boolean };
+    appState.applyScenario('reportsPreview');
+    host.isTauri = true;
+    let finish: ((value: unknown) => void) | undefined;
+    mockIPC((cmd) => {
+      expect(cmd).toBe('generate_report');
+      return new Promise((resolve) => {
+        finish = resolve;
+      });
+    });
+    try {
+      render(ReportsPage);
+      const generate = screen.getByRole('button', {
+        name: copy.generateReport,
+      });
+      await fireEvent.click(generate);
+      expect(screen.getByRole('status').textContent).toContain(
+        copy.running.generatingReport,
+      );
+      expect(generate).toHaveProperty('disabled', true);
+      await waitFor(() => expect(finish).toBeTruthy());
+      finish?.(structuredClone(MOCK_SCENARIOS.reportsConflict));
+      await waitFor(() => expect(generate).toHaveProperty('disabled', false));
+      expect(screen.queryByRole('status')).toBeNull();
+      expect(
+        screen.getByRole('button', { name: copy.openReport }),
+      ).toBeTruthy();
+    } finally {
+      delete host.isTauri;
+      clearMocks();
+    }
   });
 
   it('shows legacy preview metadata', () => {

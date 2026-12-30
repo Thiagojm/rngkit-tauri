@@ -34,6 +34,7 @@
 
 /* Forced dark, and system dark except when the user chose light. */
 :root[data-theme='dark'] {
+  color-scheme: dark;
   --color-surface: #101826;
   --color-surface-raised: #162032;
   --color-surface-muted: #1f2b40;
@@ -60,6 +61,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
+    color-scheme: dark;
     --color-surface: #101826;
     --color-surface-raised: #162032;
     --color-surface-muted: #1f2b40;

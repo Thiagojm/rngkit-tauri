@@ -1,26 +1,27 @@
 <script lang="ts">
   import { copy } from '../../copy';
   import { appState } from '../../state/app-state.svelte';
-  import ActionGroup from '../ui/ActionGroup.svelte';
+  import Button from '../ui/Button.svelte';
+  import Icon from '../ui/Icon.svelte';
 
-  const combine = $derived(appState.snapshot.combine);
   const controls = $derived(appState.controls);
 </script>
 
-<ActionGroup
-  actions={[
-    {
-      label: copy.chooseCsvInputs,
-      ...controls.combine,
-      onclick: () => appState.chooseCsvInputs(),
-    },
-    {
-      label: copy.clearCombineInputs,
-      enabled: controls.combine.enabled && combine.inputs.length > 0,
-      reason: controls.combine.enabled
-        ? 'Select at least one CSV file before clearing the selection.'
-        : controls.combine.reason,
-      onclick: () => appState.clearCombineInputs(),
-    },
-  ]}
-/>
+<div class="flex flex-wrap gap-2">
+  <Button
+    disabled={!controls.combine.enabled}
+    describedBy="file-job-note"
+    onclick={() => appState.chooseCsvInputs()}
+  >
+    <Icon name="plus" />
+    {copy.chooseCsvInputs}
+  </Button>
+  <Button
+    variant="ghost"
+    disabled={!controls.combine.enabled}
+    describedBy="file-job-note"
+    onclick={() => appState.clearCombineInputs()}
+  >
+    {copy.clearCombineInputs}
+  </Button>
+</div>

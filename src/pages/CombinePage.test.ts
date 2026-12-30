@@ -76,6 +76,14 @@ describe('CombinePage', () => {
     expect(screen.queryByRole('table')).toBeNull();
   });
 
+  it('shows why a file command failed', () => {
+    appState.backendSnapshot.preferencesWarning = 'The file could not be read.';
+    render(CombinePage);
+    expect(screen.getByRole('alert').textContent).toContain(
+      'The file could not be read.',
+    );
+  });
+
   it('hides result actions until a combined result exists', () => {
     appState.applyScenario('combineIncompatible');
     render(CombinePage);

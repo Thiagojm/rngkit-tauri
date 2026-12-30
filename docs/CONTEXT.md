@@ -42,11 +42,11 @@ RngKit is a Windows-first Tauri 2 + Svelte 5 desktop app that collects fixed-siz
 
 ## Where we are
 
-v0.2.0 is the first version with the updater; its [plan](plans/2026-12-29-auto-update-plan.md) records what was tested. 0.1.0 cannot update itself. The redesigned interface and the new icon are on `main`, not released.
+v0.2.0 is the first version with the updater; its [plan](plans/2026-12-29-auto-update-plan.md) records what was tested. 0.1.0 cannot update itself. The redesigned interface and the new icon are on `main`, not released. A second visual pass (Reports, Combine, and Help layouts, rewritten Help text) is on `feat/visual-polish`, checked only in the browser build.
 
 ## Next
 
-1. The user checks the redesign in the native window. Do not release 0.3.0 until the user asks: they chose to wait.
+1. The user checks the redesign, including `feat/visual-polish`, in the native window. Do not release 0.3.0 until the user asks: they chose to wait.
 2. The user installs 0.2.0 by hand on Ubuntu (Windows is done); 0.3.0 will be the first real update on both.
 
 Pending tests:

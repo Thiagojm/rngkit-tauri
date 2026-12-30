@@ -51,25 +51,17 @@ describe('HelpPage', () => {
     expect(
       screen.getAllByText(/Nothing is selected automatically/i).length,
     ).toBeGreaterThan(0);
-    expect(
-      screen.getByText(
-        /searches for sources automatically when the app opens/i,
-      ),
-    ).toBeTruthy();
-    expect(screen.getByText(/Inputs are read-only/i)).toBeTruthy();
+    expect(screen.getByText(/looks for sources when it opens/i)).toBeTruthy();
+    expect(screen.getByText(/Your recording is only read/i)).toBeTruthy();
     expect(
       screen.getByText(/Homogeneous Combine output uses schema 2/i),
     ).toBeTruthy();
     expect(screen.getByText(/mixed output uses schema 3/i)).toBeTruthy();
-    expect(
-      screen.getByText(/Heterogeneous output is labeled Mixed sources/i),
-    ).toBeTruthy();
-    expect(screen.getByText(/Sources and folds may differ/i)).toBeTruthy();
+    expect(screen.getByText(/labeled Mixed sources/i)).toBeTruthy();
+    expect(screen.getByText(/Different sources or folds/i)).toBeTruthy();
     expect(screen.getByText(/YYYYMMDDTHHMMSS/)).toBeTruthy();
-    expect(
-      screen.getAllByText(/BIN-only reports use sample numbers/i),
-    ).toHaveLength(1);
-    expect(screen.getByText(/outcome dialog appears once/i)).toBeTruthy();
+    expect(screen.getAllByText(/because a BIN has no times/i)).toHaveLength(1);
+    expect(screen.queryByText(/outcome dialog/i)).toBeNull();
     expect(
       screen.getByText(/canonical flat legacy concatenation CSV/i),
     ).toBeTruthy();
@@ -94,8 +86,8 @@ describe('HelpPage', () => {
     expect(screen.getAllByText('0403:7840').length).toBeGreaterThan(0);
     expect(screen.getAllByText('04d8:f5fe').length).toBeGreaterThan(0);
     expect(
-      screen.getAllByText(/Linux hardware acceptance is pending/).length,
-    ).toBeGreaterThan(0);
+      screen.getByText(/Linux steps have not been confirmed with real/),
+    ).toBeTruthy();
     expect(screen.getByText(/ATTR\{idVendor\}=="0403"/)).toBeTruthy();
     expect(screen.getByText(/ENV\{ID_MM_DEVICE_IGNORE\}="1"/)).toBeTruthy();
     expect(screen.getAllByText(/setup-rng-devices\.sh/).length).toBeGreaterThan(
@@ -145,8 +137,8 @@ describe('HelpPage', () => {
     expect(
       screen.getByText(/positive whole number divisible by 8/),
     ).toBeTruthy();
-    expect(screen.getByText(/enter whole seconds greater than 0/)).toBeTruthy();
-    expect(screen.getByText(/collection has not started/)).toBeTruthy();
+    expect(screen.getByText(/whole seconds greater than 0/)).toBeTruthy();
+    expect(screen.getByText(/nothing is recorded/)).toBeTruthy();
     expect(
       screen.getAllByText(/restore.*missing original file/i).length,
     ).toBeGreaterThan(0);

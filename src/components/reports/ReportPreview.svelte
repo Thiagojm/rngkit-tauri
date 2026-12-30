@@ -1,71 +1,63 @@
 <script lang="ts">
-  import { copy, FOLD_OPTIONS } from '../../copy';
-  import { appState } from '../../state/app-state.svelte';
+  import { copy, foldLabel } from '../../copy';
+  import type { ReportPreview } from '../../state/types';
+  import Icon from '../ui/Icon.svelte';
+  import IconTile from '../ui/IconTile.svelte';
 
-  const preview = $derived(appState.snapshot.reports.preview);
+  let { preview }: { preview: ReportPreview } = $props();
 
-  function foldLabel(fold: number | null): string {
-    if (fold === null) {
-      return '—';
-    }
-    return (
-      FOLD_OPTIONS.find((option) => option.value === fold)?.label ??
-      String(fold)
-    );
-  }
+  const facts = $derived([
+    ['Kind', preview.kindLabel],
+    ['Origin', preview.origin],
+    ['Source', preview.source],
+    [copy.fold.label, foldLabel(preview.fold)],
+    [copy.sampleBits, preview.sampleBits],
+    [copy.sampleInterval, preview.intervalSeconds],
+    ['Rows', preview.rowCount],
+    ['Status', preview.status],
+  ] as const);
 </script>
 
-{#if preview}
+<div class="flex flex-col gap-5 p-5">
+  <div class="flex items-start gap-4">
+    <IconTile name="reports" large />
+    <dl class="flex min-w-0 flex-1 flex-col gap-3">
+      <div>
+        <dt class="text-sm text-text-muted">{copy.reportFile}</dt>
+        <dd class="break-all font-mono font-semibold">
+          {preview.reportBasename}
+        </dd>
+      </div>
+      <div>
+        <dt class="text-sm text-text-muted">{copy.inputFile}</dt>
+        <dd class="break-all font-mono text-sm">{preview.inputBasename}</dd>
+      </div>
+    </dl>
+    <span
+      class="hidden shrink-0 items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-sm font-medium sm:flex {preview.conflict
+        ? 'text-text-muted'
+        : 'text-status-ready'}"
+    >
+      <Icon name={preview.conflict ? 'reports' : 'check'} />
+      {preview.conflict ? copy.reports.exists : copy.reports.ready}
+    </span>
+  </div>
   <dl
-    class="grid grid-cols-1 gap-3 rounded-xl border border-border bg-surface-raised p-4 sm:grid-cols-2"
+    class="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border @[44rem]/reports:grid-cols-4"
   >
-    <div class="sm:col-span-2">
-      <dt class="text-sm text-text-muted">{copy.inputFile}</dt>
-      <dd class="break-all font-mono">{preview.inputBasename}</dd>
-    </div>
-    <div class="sm:col-span-2">
-      <dt class="text-sm text-text-muted">{copy.reportFile}</dt>
-      <dd class="break-all font-mono">{preview.reportBasename}</dd>
-    </div>
-    <div>
-      <dt class="text-sm text-text-muted">Kind</dt>
-      <dd>{preview.kindLabel}</dd>
-    </div>
-    <div>
-      <dt class="text-sm text-text-muted">Origin</dt>
-      <dd>{preview.origin}</dd>
-    </div>
-    <div>
-      <dt class="text-sm text-text-muted">Source</dt>
-      <dd>{preview.source}</dd>
-    </div>
-    <div>
-      <dt class="text-sm text-text-muted">{copy.sampleBits}</dt>
-      <dd>{preview.sampleBits}</dd>
-    </div>
-    <div>
-      <dt class="text-sm text-text-muted">{copy.sampleInterval}</dt>
-      <dd>{preview.intervalSeconds}</dd>
-    </div>
-    <div>
-      <dt class="text-sm text-text-muted">{copy.fold.label}</dt>
-      <dd>{foldLabel(preview.fold)}</dd>
-    </div>
-    <div>
-      <dt class="text-sm text-text-muted">Status</dt>
-      <dd>{preview.status}</dd>
-    </div>
-    <div>
-      <dt class="text-sm text-text-muted">Rows</dt>
-      <dd>{preview.rowCount}</dd>
-    </div>
+    {#each facts as [label, value] (label)}
+      <div class="bg-surface-raised px-4 py-3">
+        <dt class="text-sm text-text-muted">{label}</dt>
+        <dd class="mt-0.5 font-medium break-words">{value}</dd>
+      </div>
+    {/each}
   </dl>
   {#if preview.warning}
     <p class="text-sm text-text-muted" role="note">{preview.warning}</p>
   {/if}
   {#if preview.conflict}
     <p class="text-sm text-text-muted" role="note">
-      An XLSX file already exists. Generating asks to cancel or replace it.
+      {copy.reports.existsNote}
     </p>
   {/if}
-{/if}
+</div>

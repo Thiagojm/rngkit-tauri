@@ -30,12 +30,12 @@
   const variantClass = $derived(
     {
       primary:
-        'bg-action text-text-inverse hover:bg-action-hover disabled:bg-surface-muted disabled:text-text-muted',
+        'border-transparent bg-action text-text-inverse hover:bg-action-hover disabled:bg-surface-muted disabled:text-text-muted',
       secondary:
-        'border border-border bg-surface-raised text-text hover:bg-surface-muted disabled:border-transparent disabled:bg-surface-muted disabled:text-text-muted',
+        'border-border bg-surface-raised text-text hover:bg-surface-muted disabled:border-transparent disabled:bg-surface-muted disabled:text-text-muted',
       ghost:
-        'text-text hover:bg-surface-muted disabled:bg-surface-muted disabled:text-text-muted',
-      stop: 'bg-action-stop text-action-stop-text hover:bg-action-stop-hover disabled:bg-surface-muted disabled:text-text-muted',
+        'border-transparent text-text hover:bg-surface-muted disabled:bg-surface-muted disabled:text-text-muted',
+      stop: 'border-transparent bg-action-stop text-action-stop-text hover:bg-action-stop-hover disabled:bg-surface-muted disabled:text-text-muted',
     }[variant],
   );
 </script>
@@ -43,7 +43,7 @@
 <div class="flex flex-col items-start gap-1">
   <button
     {type}
-    class="flex items-center justify-center gap-2 rounded-md py-2 text-sm font-medium disabled:cursor-not-allowed {wide
+    class="flex items-center justify-center gap-2 rounded-md border py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed {wide
       ? 'w-full px-1'
       : 'px-3'} {variantClass}"
     {disabled}

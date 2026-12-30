@@ -1,6 +1,11 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
+  import HelpSection from '../components/help/HelpSection.svelte';
+  import ZChartFigure from '../components/help/ZChartFigure.svelte';
   import Button from '../components/ui/Button.svelte';
+  import Icon from '../components/ui/Icon.svelte';
+  import IconTile from '../components/ui/IconTile.svelte';
+  import PageHeader from '../components/ui/PageHeader.svelte';
   import { copy, FOLD_OPTIONS } from '../copy';
   import { openDeviceSetupFolder, safeErrorMessage } from '../ipc/client';
   import { ERROR_CODES } from '../ipc/types';
@@ -26,18 +31,121 @@
   }
 
   const topics = [
-    ['help-quick-start', 'Quick start'],
-    ['help-choosing-source', 'Choosing a source'],
-    ['help-collecting-safely', 'Collecting and stopping safely'],
-    ['help-creating-reports', 'Creating reports'],
-    ['help-combining-files', 'Combining files'],
-    ['help-understanding-chart', 'Understanding the chart'],
-    ['help-common-problems', 'Common problems'],
-    ['help-updates', copy.update.heading],
-    ['help-file-formats', 'File formats and version details'],
+    { id: 'help-quick-start', title: 'Quick start', icon: 'play' },
+    { id: 'help-choosing-source', title: 'Choosing a source', icon: 'usb' },
+    {
+      id: 'help-collecting-safely',
+      title: 'Collecting and stopping safely',
+      icon: 'collect',
+    },
+    {
+      id: 'help-understanding-chart',
+      title: 'Understanding the chart',
+      icon: 'chart',
+    },
+    { id: 'help-creating-reports', title: 'Creating reports', icon: 'reports' },
+    { id: 'help-combining-files', title: 'Combining files', icon: 'combine' },
+    { id: 'help-common-problems', title: 'Common problems', icon: 'alert' },
+    { id: 'help-updates', title: copy.update.heading, icon: 'download' },
+    {
+      id: 'help-file-formats',
+      title: 'File formats and version details',
+      icon: 'code',
+    },
+  ] as const;
+  const [
+    quickStart,
+    choosing,
+    collecting,
+    chart,
+    reports,
+    combining,
+    problems,
+    updates,
+    formats,
+  ] = topics;
+
+  const steps = [
+    {
+      title: 'Choose a source',
+      text: 'Open Collect and select one source from the list. If yours is missing, connect it and select Refresh sources.',
+    },
+    {
+      title: 'Check the settings',
+      text: 'The defaults, 2048 bits every 1 second, are a good start. Files go to Documents/RngKit unless you choose another folder.',
+    },
+    {
+      title: 'Start, then stop',
+      text: 'Select Start and watch the chart. Select Stop when you have enough samples; the session is saved for you.',
+    },
+  ];
+
+  const sources = [
+    {
+      icon: 'usb',
+      name: 'BitBabbler',
+      kind: 'USB device',
+      text: 'Needs device setup once. The only source with a fold setting.',
+    },
+    {
+      icon: 'usb',
+      name: 'TrueRNG',
+      kind: 'USB device',
+      text: 'Versions v1, v2, and v3. May need device setup once.',
+    },
+    {
+      icon: 'chip',
+      name: 'RDSEED',
+      kind: 'Built into the processor',
+      text: 'No setup. Listed only when your processor provides it.',
+    },
+    {
+      icon: 'code',
+      name: 'PseudoRNG',
+      kind: 'Software',
+      text: 'No setup and no device. Good for learning how the app works.',
+    },
+  ] as const;
+
+  const metrics = [
+    [
+      copy.metrics.cumulativeZ,
+      'How far the count of 1 bits is from an even split, for the whole session so far. Zero is an even split, positive means more 1 bits, and negative means more 0 bits.',
+    ],
+    [
+      copy.metrics.onesShare,
+      'The part of all bits so far that are 1. An even split is 0.5000.',
+    ],
+    [copy.metrics.samples, 'How many samples are saved in this session.'],
+    [copy.metrics.elapsed, 'Time since the session started.'],
+    [
+      copy.metrics.overruns,
+      'Times a sample took as long as the interval or longer. The next sample then starts at once. If this keeps growing, use a longer interval or a smaller sample size.',
+    ],
   ];
 
   const update = $derived(appState.snapshot.update);
+
+  let page: HTMLElement | undefined = $state();
+  let activeId = $state<string>(quickStart.id);
+
+  /** Marks the last topic whose heading has reached the top of the window. */
+  function trackTopic(): void {
+    const root = document.documentElement;
+    if (root.scrollTop + root.clientHeight >= root.scrollHeight - 2) {
+      // The last topics can be too short to reach the top.
+      const focused = document.activeElement?.id;
+      activeId = topics.some((topic) => topic.id === focused)
+        ? focused!
+        : formats.id;
+      return;
+    }
+    const passed = topics.filter(({ id }) => {
+      const heading = page?.querySelector(`#${id}`);
+      return heading && heading.getBoundingClientRect().top < 120;
+    });
+    activeId = passed.at(-1)?.id ?? quickStart.id;
+  }
 
   function goToTopic(event: MouseEvent, id: string): void {
     event.preventDefault();
@@ -58,114 +166,132 @@
   });
 </script>
 
-<div class="help-page @container max-w-5xl">
-  <header class="mb-6">
-    <h1 class="text-2xl font-semibold">{copy.destinations.help}</h1>
-    <p class="mt-2 text-text-muted">
-      Collect samples, create reports, and find answers to common questions.
-    </p>
-  </header>
-  <div class="grid min-w-0 gap-6 @[56rem]:grid-cols-[12rem_minmax(0,1fr)]">
+<svelte:window onscroll={trackTopic} />
+
+<div
+  class="help-page @container flex max-w-6xl flex-col gap-5"
+  bind:this={page}
+>
+  <PageHeader title={copy.destinations.help} intro={copy.intro.help} />
+  <div
+    class="grid min-w-0 items-start gap-5 @[56rem]:grid-cols-[14rem_minmax(0,1fr)]"
+  >
     <nav
       aria-label="On this page"
-      class="self-start rounded-xl border border-border bg-surface-raised p-4"
+      class="card p-3 @[56rem]:sticky @[56rem]:top-5"
     >
-      <p class="mb-3 text-sm font-semibold">On this page</p>
-      <ul class="flex flex-wrap gap-2 @[56rem]:flex-col">
-        {#each topics as [id, title] (id)}
+      <p class="px-2 pb-2 text-sm font-semibold">On this page</p>
+      <ul class="flex flex-wrap gap-1 @[56rem]:flex-col">
+        {#each topics as topic (topic.id)}
           <li>
             <a
-              href={'#' + id}
-              onclick={(event) => goToTopic(event, id)}
-              class="block rounded-sm px-2 py-1 text-sm text-text-muted hover:bg-surface-muted hover:text-text"
+              href={'#' + topic.id}
+              onclick={(event) => goToTopic(event, topic.id)}
+              aria-current={activeId === topic.id ? 'location' : undefined}
+              class={[
+                'block rounded-md px-2 py-1.5 text-sm transition-colors',
+                activeId === topic.id
+                  ? 'bg-action-soft font-medium text-action-hover'
+                  : 'text-text-muted hover:bg-surface-muted hover:text-text',
+              ]}
             >
-              {title}
+              {topic.title}
             </a>
           </li>
         {/each}
       </ul>
     </nav>
-    <article class="min-w-0 space-y-8 leading-relaxed">
-      <section
-        class="quick-start flex flex-col gap-3 rounded-xl border border-border bg-surface-raised p-5"
-        aria-labelledby="help-quick-start"
-      >
-        <h2 tabindex="-1" id="help-quick-start" class="text-lg font-medium">
-          Quick start
-        </h2>
-        <ol class="list-decimal space-y-3 ps-5">
-          <li>
-            <strong>Choose a source.</strong> Open Collect, wait for discovery, and
-            select one source.
-          </li>
-          <li>
-            <strong>Set up your session.</strong> Check the sample size,
-            interval, and fold when shown. New users start with 2048 bits and
-            <code>Documents/RngKit</code>; saved settings take precedence.
-            Choose another output folder if needed.
-          </li>
-          <li>
-            <strong>Start, then stop.</strong> Select Start to collect samples
-            and Stop to finish saving. Find the saved files with
-            <strong>Open session folder</strong> in Session.
-          </li>
+    <article class="flex min-w-0 flex-col gap-5 leading-relaxed">
+      <HelpSection {...quickStart}>
+        <ol class="grid gap-3 @[44rem]:grid-cols-3">
+          {#each steps as step, index (step.title)}
+            <li class="rounded-lg bg-surface p-4">
+              <span
+                class="flex size-7 items-center justify-center rounded-full bg-action text-sm font-semibold text-text-inverse"
+                aria-hidden="true"
+              >
+                {index + 1}
+              </span>
+              <p class="mt-3 font-semibold">{step.title}</p>
+              <p class="mt-1 text-sm text-text-muted">{step.text}</p>
+            </li>
+          {/each}
         </ol>
-      </section>
-
-      <section
-        class="flex flex-col gap-2"
-        aria-labelledby="help-choosing-source"
-      >
-        <h2 tabindex="-1" id="help-choosing-source" class="text-lg font-medium">
-          Choosing a source
-        </h2>
         <p>
-          RngKit searches for sources automatically when the app opens and
-          supports one explicitly selected BitBabbler, TrueRNG, RDSEED, or
-          PseudoRNG source per session. Nothing is selected automatically.
-          Select <strong>Refresh sources</strong> when the list is empty or when you
-          want to search again; a refresh can invalidate an earlier selection.
+          When a session ends, <strong>Open session folder</strong> in Session shows
+          the saved files. Go to Reports to turn them into a spreadsheet.
         </p>
-        <p>BitBabbler shows these fold choices:</p>
-        <ul class="flex flex-wrap gap-2">
-          {#each FOLD_OPTIONS as option (option.value)}
-            <li class="rounded-sm border border-border px-3 py-1 text-sm">
-              {option.label}
+      </HelpSection>
+
+      <HelpSection {...choosing}>
+        <p>
+          RngKit looks for sources when it opens and lists what it finds. Each
+          session uses exactly one source. Nothing is selected automatically, so
+          you always know where the data came from.
+        </p>
+        <ul class="grid gap-3 @[36rem]:grid-cols-2">
+          {#each sources as source (source.name)}
+            <li class="flex gap-3 rounded-lg border border-border p-4">
+              <IconTile name={source.icon} />
+              <div class="min-w-0">
+                <p class="font-semibold">{source.name}</p>
+                <p class="text-sm text-text-muted">{source.kind}</p>
+                <p class="mt-1 text-sm">{source.text}</p>
+              </div>
             </li>
           {/each}
         </ul>
         <p>
-          RDSEED and PseudoRNG use their library defaults and do not show a fold
-          control. PseudoRNG needs no device setup. RDSEED appears only when the
-          CPU provides it. If a source disappears, refresh and choose an
-          available source again; RngKit does not silently switch devices.
+          If a device is disconnected, select <strong>Refresh sources</strong>
+          and choose again. RngKit never switches to another source on its own.
         </p>
-        <h3
-          tabindex="-1"
-          id="help-device-setup"
-          class="mt-2 text-base font-medium"
-        >
-          {copy.deviceSetup}
-        </h3>
+        <h3 class="mt-1 font-semibold">What fold means</h3>
         <p>
-          Windows and Ubuntu-Debian guides are both here; the app does not pick
-          one from your operating system. Linux hardware acceptance is pending.
-          RngKit never starts an installer, terminal, or script. Open the device
-          setup folder to find the kit files, then run those tools yourself.
+          Fold applies only to BitBabbler. Raw saves the bits exactly as the
+          device sends them. Each step up reads twice as much raw data and
+          merges it with XOR into the same sample size, so high folds take
+          longer to read.
         </p>
-        <div class="w-max">
-          <Button
-            disabled={openingSetup}
-            disabledReason={openingSetup ? copy.openingDeviceSetupFolder : ''}
-            onclick={() => void openSetupFolder()}
+        <ul class="flex flex-wrap gap-2" aria-label="Fold choices">
+          {#each FOLD_OPTIONS as option (option.value)}
+            <li
+              class="rounded-md border border-border bg-surface px-3 py-1 text-sm"
+            >
+              {option.label}
+            </li>
+          {/each}
+        </ul>
+        <div class="mt-1 border-t border-border pt-5">
+          <h3
+            tabindex="-1"
+            id="help-device-setup"
+            class="scroll-mt-8 text-base font-semibold"
           >
-            {copy.openDeviceSetupFolder}
-          </Button>
+            {copy.deviceSetup}
+          </h3>
+          <p class="mt-2">
+            USB devices may need a driver on Windows, or permission on Linux.
+            You do this once per computer. RngKit includes the files but never
+            runs them: open the folder, then follow the guide for your system
+            and device.
+          </p>
+          <div class="mt-3 w-max">
+            <Button
+              disabled={openingSetup}
+              disabledReason={openingSetup ? copy.openingDeviceSetupFolder : ''}
+              onclick={() => void openSetupFolder()}
+            >
+              <Icon name="folder" />
+              {copy.openDeviceSetupFolder}
+            </Button>
+          </div>
+          {#if setupError}
+            <p class="mt-2 text-sm text-status-failed" role="alert">
+              {setupError}
+            </p>
+          {/if}
         </div>
-        {#if setupError}
-          <p class="text-sm text-status-failed" role="alert">{setupError}</p>
-        {/if}
-        <div class="space-y-2">
+        <div class="flex flex-col gap-2">
           <details>
             <summary>Windows / BitBabbler</summary>
             <div class="space-y-3 p-4">
@@ -235,9 +361,9 @@
             <div class="space-y-3 p-4">
               <p>
                 These steps only set USB permissions on Ubuntu or Debian with
-                systemd/udev. Linux hardware acceptance is pending. The
-                device-setup kit includes <code>setup-rng-devices.sh</code>. Run
-                it yourself; RngKit never starts it.
+                systemd/udev. The device-setup kit includes <code>
+                  setup-rng-devices.sh
+                </code>. Run it yourself; RngKit never starts it.
               </p>
               <ol class="list-decimal space-y-2 ps-5">
                 <li>
@@ -277,10 +403,10 @@
             <div class="space-y-3 p-4">
               <p>
                 These steps only set tty permissions on Ubuntu or Debian with
-                systemd/udev. Linux hardware acceptance is pending. RngKit
-                configures serial settings; do not add OS serial hooks or a
-                shared symlink. Run <code>setup-rng-devices.sh</code> yourself; RngKit
-                never starts it.
+                systemd/udev. RngKit configures serial settings; do not add OS
+                serial hooks or a shared symlink. Run <code>
+                  setup-rng-devices.sh
+                </code> yourself; RngKit never starts it.
               </p>
               <ol class="list-decimal space-y-2 ps-5">
                 <li>
@@ -318,259 +444,290 @@
             </div>
           </details>
         </div>
-      </section>
-
-      <section
-        class="flex flex-col gap-2"
-        aria-labelledby="help-collecting-safely"
-      >
-        <h2
-          tabindex="-1"
-          id="help-collecting-safely"
-          class="text-lg font-medium"
-        >
-          Collecting and stopping safely
-        </h2>
-        <p>
-          Stop lets the current sample finish and save before the session
-          closes. If you close the window while collecting, choose Keep
-          collecting or <strong>Stop and exit</strong>. When the app is
-          stopping, wait until it finishes.
+        <p class="text-sm text-text-muted">
+          The Linux steps have not been confirmed with real devices yet.
         </p>
-        <div class="rounded-md border border-border p-3">
-          <p>
-            <strong>Sample size:</strong> enter a positive whole number divisible
-            by 8, such as 8, 1024, or 2048 bits.
-          </p>
-          <p>
-            <strong>Sample interval:</strong> enter whole seconds greater than 0,
-            such as 1, 2, or 10.
-          </p>
-          <p>
-            Invalid settings open a correction dialog; collection has not
-            started. Correct the indicated field and select <strong>
-              Start
-            </strong> again.
-          </p>
+      </HelpSection>
+
+      <HelpSection {...collecting}>
+        <dl class="grid gap-3 @[36rem]:grid-cols-2">
+          <div class="rounded-lg bg-surface p-4">
+            <dt class="font-semibold">Sample size</dt>
+            <dd class="mt-1 text-sm">
+              Bits read for each sample: a positive whole number divisible by 8,
+              such as 8, 1024, or 2048.
+            </dd>
+          </div>
+          <div class="rounded-lg bg-surface p-4">
+            <dt class="font-semibold">Interval</dt>
+            <dd class="mt-1 text-sm">
+              Time between samples: whole seconds greater than 0, such as 1, 2,
+              or 10.
+            </dd>
+          </div>
+        </dl>
+        <ul class="list-disc space-y-2 ps-5">
+          <li>
+            If a setting is not valid, <strong>Start</strong> shows what to correct
+            and nothing is recorded.
+          </li>
+          <li>Settings are locked while a session is running.</li>
+          <li>
+            <strong>Stop</strong> lets the current sample finish, saves it, and closes
+            the files. Wait for this to end.
+          </li>
+          <li>
+            If you close the window during a session, RngKit asks first. Choose
+            <strong>Keep collecting</strong> or <strong>Stop and exit</strong>.
+          </li>
+          <li>
+            A stopped session cannot be continued. Select
+            <strong>Start another session</strong> to record a new one.
+          </li>
+        </ul>
+      </HelpSection>
+
+      <HelpSection {...chart}>
+        <p class="rounded-lg bg-action-soft px-4 py-3 font-medium">
+          {copy.chart.boundary}
+        </p>
+        <div class="grid items-start gap-5 @[44rem]:grid-cols-2">
+          <ZChartFigure />
+          <div class="flex flex-col gap-3">
+            <p>
+              The line shows Z after each sample. It normally moves up and down
+              around zero.
+            </p>
+            <p>
+              The zero and ±1.96 lines are visual guides only. Crossing one is
+              not an error, and staying inside is not proof of quality.
+            </p>
+          </div>
+        </div>
+        <h3 class="mt-1 font-semibold">The numbers in Monitoring</h3>
+        <dl class="divide-y divide-border rounded-lg border border-border">
+          {#each metrics as [name, meaning] (name)}
+            <div
+              class="grid gap-x-4 px-4 py-3 @[36rem]:grid-cols-[9rem_minmax(0,1fr)]"
+            >
+              <dt class="font-medium">{name}</dt>
+              <dd class="text-sm text-text-muted">{meaning}</dd>
+            </div>
+          {/each}
+        </dl>
+        <p class="text-sm text-text-muted">
+          Formula: Z = (2C − N) / √N, where N is the number of bits so far and C
+          is how many of them are 1.
+        </p>
+        <h3 class="mt-1 font-semibold">Moving around the chart</h3>
+        <ul class="list-disc space-y-2 ps-5">
+          <li>
+            Zoom or pan to look closer. The view then stays where you put it,
+            and new samples are still recorded.
+          </li>
+          <li>
+            <strong>Fit all</strong>, or a double-click on the chart, shows the
+            whole session and follows new samples again.
+          </li>
+        </ul>
+      </HelpSection>
+
+      <HelpSection {...reports}>
+        <ol class="list-decimal space-y-2 ps-5">
+          <li>
+            In Reports, select <strong>Choose input</strong> and pick a recording.
+            Any file from a session folder works.
+          </li>
+          <li>
+            Check the details. <strong>Report file</strong> is the name of the new
+            XLSX file, saved next to the recording.
+          </li>
+          <li>
+            Select <strong>Generate report</strong>, then open the report or its
+            folder.
+          </li>
+        </ol>
+        <p>
+          Your recording is only read. If the report already exists, RngKit
+          asks:
+          <strong>Cancel</strong> keeps it and <strong>Replace</strong> overwrites
+          it.
+        </p>
+        <h3 class="mt-1 font-semibold">What you can open</h3>
+        <div class="overflow-x-auto rounded-lg border border-border">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-surface text-text-muted">
+              <tr>
+                <th class="px-4 py-2 font-medium">Recording</th>
+                <th class="px-4 py-2 font-medium">Pick</th>
+                <th class="px-4 py-2 font-medium">Chart axis</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border">
+              <tr>
+                <td class="px-4 py-2">Session folder</td>
+                <td class="px-4 py-2">
+                  <code>manifest.json</code>, CSV, or BIN
+                </td>
+                <td class="px-4 py-2">Recorded time</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-2">Combined file</td>
+                <td class="px-4 py-2"><code>manifest.json</code> or CSV</td>
+                <td class="px-4 py-2">Recorded time</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-2">Single CSV, current or legacy v3</td>
+                <td class="px-4 py-2">The CSV</td>
+                <td class="px-4 py-2">Recorded time</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-2">Single BIN, current or legacy v3</td>
+                <td class="px-4 py-2">The BIN</td>
+                <td class="px-4 py-2">
+                  Sample number, because a BIN has no times
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </HelpSection>
+
+      <HelpSection {...combining}>
+        <p>
+          Use Combine when one collection is split across several CSV files. You
+          get one new file with all samples in time order.
+        </p>
+        <ol class="list-decimal space-y-2 ps-5">
+          <li>
+            Select <strong>Add files</strong> and choose the CSV files. Add more from
+            other folders if you need to.
+          </li>
+          <li>
+            Look at the state of each file. Use <strong>Remove</strong> on a
+            file that does not fit, or <strong>Clear all</strong> to start over.
+          </li>
+          <li>
+            Select <strong>Create combined file</strong>. Then select
+            <strong>Generate XLSX</strong> for its report, or
+            <strong>Open combined folder</strong> to see the files.
+          </li>
+        </ol>
+        <div class="grid gap-3 @[36rem]:grid-cols-2">
+          <div class="rounded-lg bg-surface p-4">
+            <h3 class="font-semibold">Required</h3>
+            <ul class="mt-2 list-disc space-y-1 ps-5 text-sm">
+              <li>Same sample size and same interval, exactly</li>
+              <li>Time ranges that do not overlap or touch</li>
+              <li>CSV files; BIN files are not accepted</li>
+            </ul>
+          </div>
+          <div class="rounded-lg bg-surface p-4">
+            <h3 class="font-semibold">Allowed</h3>
+            <ul class="mt-2 list-disc space-y-1 ps-5 text-sm">
+              <li>Different sources or folds, labeled Mixed sources</li>
+              <li>Current and legacy v3 CSV files together</li>
+              <li>Gaps in time between files</li>
+            </ul>
+          </div>
         </div>
         <p>
-          While a session is collecting or stopping, a note under
-          <strong>Refresh sources</strong> explains that settings are locked.
-          When collection finishes, Session shows the
-          <strong>Session name</strong>; use
-          <strong>Open session folder</strong>
-          or
-          <strong>Start another session</strong> there.
+          Values are joined as they are: never mixed with XOR and never
+          resampled. Legacy files do not record a time zone, so RngKit reads
+          their times in this computer's time zone.
         </p>
-      </section>
+      </HelpSection>
 
-      <section
-        class="flex flex-col gap-2"
-        aria-labelledby="help-creating-reports"
-      >
-        <h2
-          tabindex="-1"
-          id="help-creating-reports"
-          class="text-lg font-medium"
-        >
-          Creating reports
-        </h2>
-        <ol class="list-decimal space-y-2 ps-5">
-          <li>
-            In Reports, select <strong>Choose input</strong> once. You can choose
-            a session, a combined file, a current CSV or BIN, or a legacy v3 CSV or
-            BIN.
-          </li>
-          <li>
-            Review the preview: <strong>Input file</strong> is the file you
-            chose and <strong>Report file</strong> is the XLSX name it will
-            save. Check the timestamp note, then select
-            <strong>Generate report</strong>. Inputs are read-only.
-          </li>
-          <li>
-            If an XLSX already exists, Cancel keeps it. Replace is a separate,
-            explicit confirmation.
-          </li>
-        </ol>
-        <p>
-          If the chosen file belongs to a folder with <code>
-            manifest.json
-          </code>, RngKit checks the complete bundle. A native session needs its
-          matching BIN and CSV files; restore any missing original file before
-          retrying. If there is no manifest, it validates the standalone file
-          from its filename and contents. BIN-only reports use sample numbers on
-          the chart's horizontal axis; CSV-based reports use recorded
-          timestamps. A BIN with a valid sibling CSV can use the recorded
-          timestamps from that bundle. Reports for combined files copy
-          timestamps from their inputs.
-        </p>
-        <p>
-          After generation, an outcome dialog appears once with the saved file
-          path. Open the report or its folder using the available buttons, or
-          select <strong>Dismiss</strong>.
-        </p>
-      </section>
-
-      <section
-        class="flex flex-col gap-2"
-        aria-labelledby="help-combining-files"
-      >
-        <h2 tabindex="-1" id="help-combining-files" class="text-lg font-medium">
-          Combining files
-        </h2>
-        <ol class="list-decimal space-y-2 ps-5">
-          <li>
-            In Combine, select <strong>Add files</strong> and choose CSV inputs.
-            Repeat <strong>Add files</strong>
-            to select compatible files from another folder.
-          </li>
-          <li>
-            Review each row's format, source, sample size, interval, fold, time
-            range, row count, and validation state. Remove targets one row;
-            <strong>Clear all</strong> resets the selection.
-          </li>
-          <li>
-            Below the list, select <strong>Create combined file</strong> only
-            when the complete selection is compatible. A result card then shows
-            the <strong>Combined file name</strong> with
-            <strong>Generate XLSX</strong> and
-            <strong>Open combined folder</strong>.
-          </li>
-        </ol>
-        <p>
-          Combine accepts current CSV, legacy v3 CSV, or a compatible mixture.
-          Legacy files do not record a time zone, so this computer's time zone
-          is used to order them. It does not accept BIN files. Sample size and
-          sampling interval must match exactly. Sources and folds may differ.
-          Matching average bits per second is not enough. Files are concatenated
-          in time order; values are not XOR'd or resampled. Time ranges cannot
-          overlap, including equal boundaries. Heterogeneous output is labeled
-          Mixed sources.
-        </p>
-        <p>
-          The result dialog lists the saved CSV, manifest, and folder paths. Use
-          its folder button to find the new combined file. Your input files are
-          unchanged.
-        </p>
-      </section>
-
-      <section
-        class="flex flex-col gap-2"
-        aria-labelledby="help-understanding-chart"
-      >
-        <h2
-          tabindex="-1"
-          id="help-understanding-chart"
-          class="text-lg font-medium"
-        >
-          Understanding the chart
-        </h2>
-        <p>
-          {copy.chart.boundary} The zero line and the ±1.96 lines are visual guides
-          only. They do not certify randomness or produce a pass/fail result.
-        </p>
-        <p>
-          The chart keeps every committed point for the current session. Zooming
-          or panning pauses automatic following. <strong>Fit all</strong> frames
-          the complete retained range; double-clicking the chart does the same.
-          During collection it follows new points after
-          <strong>Fit all</strong>; after collection ends, it frames the data
-          without automatically following.
-        </p>
-      </section>
-
-      <section
-        class="flex flex-col gap-2"
-        aria-labelledby="help-common-problems"
-      >
-        <h2 tabindex="-1" id="help-common-problems" class="text-lg font-medium">
-          Common problems
-        </h2>
-        <div class="space-y-2">
+      <HelpSection {...problems}>
+        <div class="flex flex-col gap-2">
           <details>
             <summary>No sources appear</summary>
             <p>
-              Select <strong>Refresh sources</strong>. Check the device
-              connection if the list remains empty, or select PseudoRNG when
-              available. Nothing is selected automatically.
+              Check the USB connection and select
+              <strong>Refresh sources</strong>. If the device is still missing,
+              follow Device setup above. To try the app without a device, select
+              PseudoRNG.
             </p>
           </details>
           <details>
-            <summary>Sample settings are invalid</summary>
+            <summary>The source stopped during a session</summary>
             <p>
-              Bits must be a positive whole multiple of 8. The interval must be
-              a positive whole number of seconds. Correct the field named in the
-              dialog, then select <strong>Start</strong>.
+              Reconnect the device, select <strong>
+                Start another session
+              </strong>, then <strong>Refresh sources</strong>, and choose it
+              again. RngKit does not reconnect or continue the old session.
+            </p>
+          </details>
+          <details>
+            <summary>Start says a setting is not valid</summary>
+            <p>
+              Sample size must be a whole multiple of 8. Interval must be a
+              whole number of seconds, at least 1. Correct the field named in
+              the message and select <strong>Start</strong> again.
             </p>
           </details>
           <details>
             <summary>The output folder is unavailable</summary>
             <p>
-              Select <strong>Choose folder</strong>, choose an available
-              directory, and retry.
+              The folder may have been moved, or its drive disconnected. Select
+              <strong>Choose folder</strong> and pick another one.
             </p>
           </details>
           <details>
             <summary>A report bundle is incomplete</summary>
             <p>
-              If the folder contains <code>manifest.json</code>, Reports checks
-              the complete bundle. A native session needs its matching BIN and
+              When a folder has a <code>manifest.json</code>, RngKit needs all
+              the files that belong to it. A session needs both its BIN and its
               CSV. Restore the missing original file, then choose the input
-              again. A standalone BIN is a different input type and needs a
-              valid filename; without a timestamp CSV, its chart uses sample
-              numbers.
+              again.
             </p>
           </details>
           <details>
             <summary>Combine says the files are incompatible</summary>
             <p>
-              Check the invalid row. Sample size and sampling interval must
-              match exactly. Matching average bits per second is not enough.
-              Time ranges cannot overlap. Use <strong>Remove</strong> or
-              <strong>Clear all</strong> and select a compatible set. The input files
-              are not changed.
-            </p>
-          </details>
-          <details>
-            <summary>A report already exists</summary>
-            <p>
-              <strong>Cancel</strong> keeps the existing XLSX. Choose
-              <strong>Replace</strong> only when you intend to overwrite it.
+              Find the file marked in red. The usual causes are a different
+              sample size, a different interval, or times that overlap another
+              file. Two files with the same bits per second can still be
+              incompatible. Remove that file; the originals do not change.
             </p>
           </details>
           <details>
             <summary>Where are my saved files?</summary>
             <p>
-              Use <strong>Open working folder</strong> in Collect, Reports, or
-              Combine. For a finished collection, use
-              <strong>Open session folder</strong> in Session. Result dialogs also
-              show saved paths and available opening actions.
+              Select <strong>Open working folder</strong> in Collect, Reports,
+              or Combine. After a session, <strong>Open session folder</strong> goes
+              straight to its files.
+            </p>
+          </details>
+          <details>
+            <summary>Something failed and I need to report it</summary>
+            <p>
+              In Collect, select <strong>Copy diagnostics</strong> in the What happened
+              panel and paste the text into your message. It has the app version and
+              error code, not your recorded data.
             </p>
           </details>
           <details>
             <summary>Keyboard and display options</summary>
             <p>
-              Use Tab to move between controls and Enter or Space to activate
-              them. Choose a theme in the top bar. Reduced motion removes extra
-              chart animation.
+              Press Tab to move between controls and Enter or Space to use them.
+              Choose a light or dark theme in the top bar. RngKit follows your
+              system's reduced motion setting.
             </p>
           </details>
         </div>
-      </section>
+      </HelpSection>
 
-      <section class="flex flex-col gap-2" aria-labelledby="help-updates">
-        <h2 tabindex="-1" id="help-updates" class="text-lg font-medium">
-          {copy.update.heading}
-        </h2>
-        <p>{copy.update.installed(update.currentVersion)}</p>
+      <HelpSection {...updates}>
+        <p class="font-medium">
+          {copy.update.installed(update.currentVersion)}
+        </p>
         <p>{copy.update.privacy}</p>
         <p>{copy.update.where}</p>
-      </section>
+      </HelpSection>
 
-      <section class="flex flex-col gap-2" aria-labelledby="help-file-formats">
-        <h2 tabindex="-1" id="help-file-formats" class="text-lg font-medium">
-          File formats and version details
-        </h2>
+      <HelpSection {...formats}>
+        <p>You do not need this to use RngKit. It is here for reference.</p>
         <details>
           <summary>Show file formats, version, and diagnostic codes</summary>
           <div class="space-y-3 p-4">
@@ -616,36 +773,55 @@
             </ul>
           </div>
         </details>
-      </section>
+      </HelpSection>
     </article>
   </div>
 </div>
 
 <style>
-  .help-page :is(h2, h3, a, summary):focus-visible {
+  .help-page :global(:is(h2, h3, a, summary):focus-visible) {
     outline: 2px solid var(--color-text);
     outline-offset: 4px;
   }
-  .help-page :is(h2, h3) {
-    scroll-margin-top: 1rem;
-  }
   .help-page code {
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-muted);
+    padding: 0.1em 0.35em;
+    font-size: 0.9em;
     overflow-wrap: anywhere;
   }
   .help-page details {
-    background: var(--color-surface-raised);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
   }
   .help-page summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
     cursor: pointer;
+    border-radius: var(--radius-md);
     padding: 0.75rem 1rem;
     font-weight: 500;
+    list-style: none;
+  }
+  .help-page summary:hover {
+    background: var(--color-surface);
+  }
+  .help-page summary::after {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    flex-shrink: 0;
+    border-right: 2px solid var(--color-text-muted);
+    border-bottom: 2px solid var(--color-text-muted);
+    transform: rotate(45deg);
+    transition: transform 0.15s;
+  }
+  .help-page details[open] > summary::after {
+    transform: rotate(-135deg);
   }
   .help-page details > p {
-    padding: 0 1rem 1rem;
-  }
-  .quick-start {
-    border-inline-start: 3px solid var(--color-action);
+    padding: 0.25rem 1rem 1rem;
   }
 </style>

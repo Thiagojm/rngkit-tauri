@@ -43,11 +43,22 @@
     <img src="/favicon.svg" alt="" class="size-8" />
     <p class="text-lg font-semibold tracking-tight">{copy.product}</p>
     <p
-      class="rounded-full border border-border px-3 py-1 text-sm font-medium {statusTone(
+      class="flex items-center gap-2 rounded-full border border-border px-3 py-1 text-sm font-medium {statusTone(
         appState.snapshot.collection.state,
       )}"
       aria-live="polite"
     >
+      <!-- Steady while collecting: sessions last hours, and a pulse would
+           repaint the window the whole time. -->
+      <span
+        class={[
+          'size-2 rounded-full bg-current',
+          ['discovering', 'stopping'].includes(
+            appState.snapshot.collection.state,
+          ) && 'animate-pulse',
+        ]}
+        aria-hidden="true"
+      ></span>
       {copy.status}: {appState.snapshot.collection.statusLabel}
     </p>
     <div class="ml-auto flex flex-wrap items-center gap-3">
@@ -74,7 +85,8 @@
     <Navigation />
     <main
       id="main-content"
-      class="min-w-0 flex-1 py-4 lg:px-6 {appState.destination === 'collect'
+      class="min-w-0 flex-1 py-4 lg:px-6 lg:py-5 {appState.destination ===
+      'collect'
         ? 'px-2'
         : 'px-4'}"
       tabindex="-1"

@@ -13,11 +13,7 @@
 
 <label class="flex items-center gap-2 text-sm">
   {copy.theme.legend}
-  <select
-    class="rounded-md border border-border bg-surface px-2 py-1"
-    value={appState.theme}
-    onchange={onThemeChange}
-  >
+  <select class="control" value={appState.theme} onchange={onThemeChange}>
     {#each THEME_PREFERENCES as preference (preference)}
       <option value={preference}>{copy.theme[preference]}</option>
     {/each}
