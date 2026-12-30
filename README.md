@@ -69,7 +69,7 @@ The generated XLSX: per-sample data and the cumulative Z chart.
   their time ranges do not overlap. Sources and folds may differ; such output is
   labeled "Mixed sources". Files are joined in time order; values are not XOR'd
   or resampled.
-- **Create derived bundle** writes the combined data to a new folder, then
+- **Create combined file** writes the combined data to a new folder, then
   **Generate XLSX** creates its report. Your input files are unchanged.
 
 ### Help

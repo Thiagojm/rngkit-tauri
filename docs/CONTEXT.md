@@ -46,13 +46,14 @@ v0.2.0 is the first version with the updater; its [plan](plans/2026-12-29-auto-u
 
 ## Next
 
-1. The user installs 0.2.0 by hand on Ubuntu (Windows is done); the next release is the first real update.
-2. The user checks the redesign in the native window, then approves the next release (0.3.0).
+1. The user checks the redesign in the native window. Do not release 0.3.0 until the user asks: they chose to wait.
+2. The user installs 0.2.0 by hand on Ubuntu (Windows is done); 0.3.0 will be the first real update on both.
 
 Pending tests:
 - Updating on Linux (password prompt, install, reopen) and updating from a real GitHub release.
 - NSIS with WebView2 present, missing, and offline when present; Help kit as standard user; uninstall preserving session data.
 - Linux hardware: both devices after login/reconnect, repeated setup, unrelated FTDI unchanged.
+- The redesign on Linux and in a native session with real devices.
 - Remaining open/folder actions, display scaling, screen reader, symlink privileges, native 100k/1M chart.
 
 Deferred:
