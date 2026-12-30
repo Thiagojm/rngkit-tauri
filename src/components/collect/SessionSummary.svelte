@@ -6,7 +6,7 @@
 </script>
 
 {#if stem}
-  <dl class="border-t border-border px-4 py-3 text-sm">
+  <dl class="px-4 pb-4 text-sm">
     <dt class="text-text-muted">{copy.sessionName}</dt>
     <dd class="break-all font-mono">{stem}</dd>
   </dl>
