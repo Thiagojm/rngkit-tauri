@@ -54,3 +54,51 @@ test('update waits for the session, with a linked reason', async ({ page }) => {
     'You can update after the session ends.',
   );
 });
+
+test('Start and the update check stay in view while a long page scrolls', async ({
+  page,
+}) => {
+  await installIpcMock(page, {
+    ...MOCK_SCENARIOS.ready,
+    update: {
+      currentVersion: '0.2.0',
+      availableVersion: null,
+      phase: 'upToDate',
+    },
+  });
+  await page.setViewportSize(VIEWPORTS.min);
+  await page.goto('/');
+  await expect(
+    page.getByRole('button', { name: copy.start, exact: true }),
+  ).toBeInViewport({ ratio: 1 });
+  const nav = page.getByRole('navigation', { name: copy.primaryNav });
+  await nav.getByRole('button', { name: copy.destinations.help }).click();
+  const check = nav.getByRole('button', { name: copy.update.check });
+  await expect(check).toBeInViewport({ ratio: 1 });
+  await page.getByRole('link', { name: copy.update.heading }).click();
+  await expect(check).toBeInViewport({ ratio: 1 });
+  await nav.getByRole('button', { name: copy.destinations.reports }).click();
+  await expect(
+    page.getByRole('heading', { name: copy.destinations.reports }),
+  ).toBeInViewport({ ratio: 1 });
+});
+
+test('a field focused by keyboard is not covered by the pinned Start', async ({
+  page,
+}) => {
+  await installIpcMock(page, 'ready');
+  await page.setViewportSize(VIEWPORTS.min);
+  await page.goto('/');
+  await page.getByLabel(copy.sampleInterval).focus();
+  for (const name of [copy.chooseFolder, copy.openWorkingFolder]) {
+    const button = page.getByRole('button', { name });
+    while (!(await button.evaluate((el) => el === document.activeElement))) {
+      await page.keyboard.press('Tab');
+    }
+    const field = (await button.boundingBox())!;
+    const start = (await page
+      .getByRole('button', { name: copy.start, exact: true })
+      .boundingBox())!;
+    expect(field.y + field.height).toBeLessThanOrEqual(start.y);
+  }
+});

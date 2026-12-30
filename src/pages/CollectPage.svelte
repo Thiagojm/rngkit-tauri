@@ -19,7 +19,7 @@
       <SessionConfiguration />
 
       <section
-        class="@container/monitor flex min-w-0 flex-col gap-2 self-start rounded-md border border-border px-2 py-3 @[52rem]/collect:p-4"
+        class="@container/monitor flex min-w-0 flex-col gap-2 self-start rounded-xl border border-border bg-surface-raised px-2 py-3 @[52rem]/collect:p-4"
         aria-labelledby="collect-monitor"
       >
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -33,27 +33,23 @@
         <ErrorPanel />
         <div class="grid grid-cols-2 gap-2 @min-[28rem]/monitor:grid-cols-3">
           <MetricCard
-            compact
-            label={copy.metrics.samples}
-            value={String(collection.sampleCount)}
-          />
-          <MetricCard
-            compact
-            label={copy.metrics.elapsed}
-            value={collection.elapsedLabel}
-          />
-          <MetricCard
-            compact
-            label={copy.metrics.onesShare}
-            value={collection.onesProportionLabel}
-          />
-          <MetricCard
-            compact
+            large
             label={copy.metrics.cumulativeZ}
             value={collection.cumulativeZLabel}
           />
           <MetricCard
-            compact
+            label={copy.metrics.onesShare}
+            value={collection.onesProportionLabel}
+          />
+          <MetricCard
+            label={copy.metrics.samples}
+            value={String(collection.sampleCount)}
+          />
+          <MetricCard
+            label={copy.metrics.elapsed}
+            value={collection.elapsedLabel}
+          />
+          <MetricCard
             label={copy.metrics.overruns}
             value={String(collection.overrunCount)}
           />

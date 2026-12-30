@@ -45,7 +45,7 @@
 
 <dialog
   bind:this={dialog}
-  class="m-auto w-[calc(100%_-_2rem)] max-w-lg rounded-md border border-border bg-surface p-6 text-text shadow-lg backdrop:bg-surface-inverse/40"
+  class="m-auto w-[calc(100%_-_2rem)] max-w-lg rounded-xl border border-border bg-surface-raised p-6 text-text shadow-lg backdrop:bg-surface-inverse/40"
   aria-labelledby={titleId}
   oncancel={(event) => {
     if (!dismissible) {

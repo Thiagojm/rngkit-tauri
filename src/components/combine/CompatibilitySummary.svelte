@@ -22,7 +22,9 @@
   {copy.createDerived}
 </Button>
 {#if combine.result}
-  <div class="flex flex-col gap-3 rounded-md border border-border p-4">
+  <div
+    class="flex flex-col gap-3 rounded-xl border border-border bg-surface-raised p-4"
+  >
     <dl
       class="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]"
     >

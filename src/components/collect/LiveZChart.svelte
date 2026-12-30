@@ -78,10 +78,7 @@
   }
 </script>
 
-<section
-  class="flex min-w-0 flex-col gap-2 @[52rem]/collect:rounded-md @[52rem]/collect:border @[52rem]/collect:border-border @[52rem]/collect:bg-surface-muted @[52rem]/collect:p-3"
-  aria-labelledby="live-z-heading"
->
+<section class="flex min-w-0 flex-col gap-2" aria-labelledby="live-z-heading">
   <div class="flex flex-wrap items-start gap-3">
     <h3 id="live-z-heading" class="text-base font-semibold">
       {copy.chart.title}
@@ -92,7 +89,7 @@
   </div>
 
   <div
-    class="relative min-h-[18rem] min-w-0 rounded-sm border border-border bg-surface px-0.5 py-1 @[32rem]/monitor:min-h-[20rem] @[32rem]/monitor:h-[min(42vh,30rem)] @[52rem]/collect:p-2"
+    class="relative min-h-[18rem] min-w-0 rounded-md border border-border bg-surface-raised px-0.5 py-1 @[32rem]/monitor:min-h-[20rem] @[32rem]/monitor:h-[min(42vh,30rem)] @[52rem]/collect:p-2"
   >
     <div
       bind:this={host}
@@ -107,7 +104,7 @@
       <p
         class="pointer-events-none absolute inset-x-0 top-[24%] flex -translate-y-1/2 justify-center px-4 text-center text-sm text-text-muted"
       >
-        <span class="rounded-sm bg-surface px-2 py-0.5">
+        <span class="rounded-sm bg-surface-raised px-2 py-0.5">
           {copy.chart.empty}
         </span>
       </p>

@@ -9,6 +9,7 @@
     disabledReason = '',
     describedBy,
     type = 'button',
+    wide = false,
     onclick,
     children,
   }: {
@@ -18,6 +19,7 @@
     /** Id of a reason rendered elsewhere; suppresses the inline reason. */
     describedBy?: string;
     type?: 'button' | 'submit';
+    wide?: boolean;
     onclick?: (event: MouseEvent) => void;
     children: Snippet;
   } = $props();
@@ -30,7 +32,7 @@
       primary:
         'bg-action text-text-inverse hover:bg-action-hover disabled:bg-surface-muted disabled:text-text-muted',
       secondary:
-        'border border-border bg-surface text-text hover:bg-surface-muted disabled:border-transparent disabled:bg-surface-muted disabled:text-text-muted',
+        'border border-border bg-surface-raised text-text hover:bg-surface-muted disabled:border-transparent disabled:bg-surface-muted disabled:text-text-muted',
       ghost:
         'text-text hover:bg-surface-muted disabled:bg-surface-muted disabled:text-text-muted',
       stop: 'bg-action-stop text-action-stop-text hover:bg-action-stop-hover disabled:bg-surface-muted disabled:text-text-muted',
@@ -41,7 +43,9 @@
 <div class="flex flex-col items-start gap-1">
   <button
     {type}
-    class="rounded-md px-3 py-2 text-sm font-medium disabled:cursor-not-allowed {variantClass}"
+    class="flex items-center justify-center gap-2 rounded-md py-2 text-sm font-medium disabled:cursor-not-allowed {wide
+      ? 'w-full px-1'
+      : 'px-3'} {variantClass}"
     {disabled}
     aria-describedby={disabled
       ? describedBy || (inlineReason ? reasonId : undefined)

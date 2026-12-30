@@ -15,9 +15,12 @@
   } = $props();
 </script>
 
-<label class="flex items-center gap-2 text-sm">
+<label
+  class="flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm has-checked:border-action has-checked:bg-action-soft has-checked:font-medium has-enabled:cursor-pointer has-enabled:hover:border-action"
+>
   <input
     type="radio"
+    class="accent-action"
     name="entropy-source"
     value={candidate.token}
     checked={selected}

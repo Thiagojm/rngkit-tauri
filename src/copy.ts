@@ -117,6 +117,8 @@ export const copy = {
   },
   update: {
     region: 'Update',
+    version: (version: string) => `Version ${version}`,
+    show: (version: string) => `Update to ${version}`,
     available: (version: string) => `RngKit ${version} is available.`,
     availableDetail: (current: string) =>
       `You have ${current}. RngKit will close to install it and then open again.`,
@@ -138,6 +140,7 @@ export const copy = {
     upToDate: 'You have the latest version.',
     checkFailed:
       'Could not check for updates. Check your internet connection and try again.',
+    where: 'Use Check for updates at the bottom of the menu.',
     unsupported: 'Updates are available only in the installed app.',
   },
   metrics: {

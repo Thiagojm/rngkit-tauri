@@ -104,7 +104,7 @@ test.describe('Collect layout with visible scrollbars', () => {
       }
       const metrics = page.getByTestId('metric-value');
       await expect(metrics).toHaveCount(5);
-      await expect(metrics.first()).toHaveText('1000000');
+      await expect(metrics.filter({ hasText: '1000000' })).toHaveCount(1);
       for (const value of await metrics.all()) {
         const layout = await value.evaluate((el) => ({
           lines:

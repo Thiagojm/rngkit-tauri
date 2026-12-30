@@ -2,21 +2,21 @@
   let {
     label,
     value,
-    compact = false,
-  }: { label: string; value: string; compact?: boolean } = $props();
+    large = false,
+  }: { label: string; value: string; large?: boolean } = $props();
 </script>
 
 <div
-  class="min-w-0 rounded-md border border-border bg-surface px-3 {compact
-    ? 'py-1'
-    : 'py-3'}"
+  class="flex min-w-0 flex-col justify-between rounded-md bg-surface px-3 py-2 {large
+    ? 'col-span-2'
+    : ''}"
 >
   <p class="text-sm text-text-muted">{label}</p>
   <p
     data-testid="metric-value"
-    class="whitespace-nowrap font-mono text-lg tabular-nums text-text {compact
-      ? ''
-      : 'mt-1'}"
+    class="whitespace-nowrap font-mono tabular-nums {large
+      ? 'text-3xl text-action-hover'
+      : 'text-lg text-text'}"
   >
     {value}
   </p>

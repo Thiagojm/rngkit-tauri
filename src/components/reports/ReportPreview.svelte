@@ -17,7 +17,7 @@
 
 {#if preview}
   <dl
-    class="grid grid-cols-1 gap-3 rounded-md border border-border p-4 sm:grid-cols-2"
+    class="grid grid-cols-1 gap-3 rounded-xl border border-border bg-surface-raised p-4 sm:grid-cols-2"
   >
     <div class="sm:col-span-2">
       <dt class="text-sm text-text-muted">{copy.inputFile}</dt>

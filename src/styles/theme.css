@@ -1,5 +1,6 @@
 @theme {
   --color-surface: #f4f7fb;
+  --color-surface-raised: #ffffff;
   --color-surface-muted: #e8eef5;
   --color-surface-inverse: #152033;
   --color-text: #152033;
@@ -9,6 +10,7 @@
   --color-focus: #1d6fd8;
   --color-action: #1d6fd8;
   --color-action-hover: #1557ab;
+  --color-action-soft: #e3eefb;
   /* Stop saves the session, so it is neutral, not a danger color. The
      aliases follow the inverse tokens in every theme. */
   --color-action-stop: var(--color-surface-inverse);
@@ -33,7 +35,8 @@
 /* Forced dark, and system dark except when the user chose light. */
 :root[data-theme='dark'] {
   --color-surface: #101826;
-  --color-surface-muted: #1a2436;
+  --color-surface-raised: #162032;
+  --color-surface-muted: #1f2b40;
   --color-surface-inverse: #e8eef5;
   --color-text: #e8eef5;
   --color-text-muted: #9aabc0;
@@ -42,6 +45,7 @@
   --color-focus: #6ea8f0;
   --color-action: #6ea8f0;
   --color-action-hover: #8cbcf5;
+  --color-action-soft: #1d3150;
   --color-action-stop-hover: #c5d0de;
   --color-status-idle: #9aabc0;
   --color-status-ready: #3dd68c;
@@ -57,7 +61,8 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     --color-surface: #101826;
-    --color-surface-muted: #1a2436;
+    --color-surface-raised: #162032;
+    --color-surface-muted: #1f2b40;
     --color-surface-inverse: #e8eef5;
     --color-text: #e8eef5;
     --color-text-muted: #9aabc0;
@@ -66,6 +71,7 @@
     --color-focus: #6ea8f0;
     --color-action: #6ea8f0;
     --color-action-hover: #8cbcf5;
+    --color-action-soft: #1d3150;
     --color-action-stop-hover: #c5d0de;
     --color-status-idle: #9aabc0;
     --color-status-ready: #3dd68c;

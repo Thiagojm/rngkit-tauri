@@ -26,7 +26,7 @@
     <label class="text-sm font-medium text-text" for={id}>{label}</label>
   {/if}
   <div
-    class="field-control"
+    class={group ? 'flex flex-wrap gap-2' : undefined}
     role={group ? 'group' : undefined}
     aria-labelledby={group ? labelId : undefined}
     aria-describedby={hint ? hintId : undefined}

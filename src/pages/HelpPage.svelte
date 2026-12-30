@@ -38,17 +38,6 @@
   ];
 
   const update = $derived(appState.snapshot.update);
-  const updateResult = $derived(
-    update.phase === 'checking'
-      ? copy.update.checking
-      : update.phase === 'upToDate'
-        ? copy.update.upToDate
-        : update.phase === 'checkFailed' && appState.updateCheckRequested
-          ? copy.update.checkFailed
-          : update.availableVersion
-            ? copy.update.available(update.availableVersion)
-            : '',
-  );
 
   function goToTopic(event: MouseEvent, id: string): void {
     event.preventDefault();
@@ -79,7 +68,7 @@
   <div class="grid min-w-0 gap-6 @[56rem]:grid-cols-[12rem_minmax(0,1fr)]">
     <nav
       aria-label="On this page"
-      class="self-start rounded-md border border-border bg-surface-muted p-4"
+      class="self-start rounded-xl border border-border bg-surface-raised p-4"
     >
       <p class="mb-3 text-sm font-semibold">On this page</p>
       <ul class="flex flex-wrap gap-2 @[56rem]:flex-col">
@@ -88,7 +77,7 @@
             <a
               href={'#' + id}
               onclick={(event) => goToTopic(event, id)}
-              class="block rounded-sm px-2 py-1 text-sm text-text-muted hover:bg-surface hover:text-text"
+              class="block rounded-sm px-2 py-1 text-sm text-text-muted hover:bg-surface-muted hover:text-text"
             >
               {title}
             </a>
@@ -98,7 +87,7 @@
     </nav>
     <article class="min-w-0 space-y-8 leading-relaxed">
       <section
-        class="quick-start flex flex-col gap-3 rounded-md border border-border bg-surface-muted p-5"
+        class="quick-start flex flex-col gap-3 rounded-xl border border-border bg-surface-raised p-5"
         aria-labelledby="help-quick-start"
       >
         <h2 tabindex="-1" id="help-quick-start" class="text-lg font-medium">
@@ -575,16 +564,7 @@
         </h2>
         <p>{copy.update.installed(update.currentVersion)}</p>
         <p>{copy.update.privacy}</p>
-        <Button
-          disabled={['idle', 'checking', 'installing'].includes(update.phase)}
-          disabledReason={update.phase === 'idle'
-            ? copy.update.unsupported
-            : ''}
-          onclick={() => appState.checkForUpdate(true)}
-        >
-          {copy.update.check}
-        </Button>
-        <p role="status">{updateResult}</p>
+        <p>{copy.update.where}</p>
       </section>
 
       <section class="flex flex-col gap-2" aria-labelledby="help-file-formats">
@@ -653,8 +633,9 @@
     overflow-wrap: anywhere;
   }
   .help-page details {
+    background: var(--color-surface-raised);
     border: 1px solid var(--color-border);
-    border-radius: 0.375rem;
+    border-radius: var(--radius-md);
   }
   .help-page summary {
     cursor: pointer;
@@ -665,6 +646,6 @@
     padding: 0 1rem 1rem;
   }
   .quick-start {
-    border-inline-start: 3px solid var(--color-text-muted);
+    border-inline-start: 3px solid var(--color-action);
   }
 </style>

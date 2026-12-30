@@ -7,6 +7,7 @@
   import Field from '../ui/Field.svelte';
   import CollectionControls from './CollectionControls.svelte';
   import SourceDiscovery from './SourceDiscovery.svelte';
+  import Icon from '../ui/Icon.svelte';
   import SessionSummary from './SessionSummary.svelte';
 
   const collection = $derived(appState.snapshot.collection);
@@ -69,89 +70,108 @@
   }
 </script>
 
+<!-- The scroll margin keeps a focused field clear of the pinned Start and Stop. -->
 <section
-  class="@container/session flex min-w-0 flex-col gap-3 rounded-md border border-border p-4"
+  class="@container/session [&_:is(input,select,button)]:scroll-mb-20 flex min-w-0 flex-col gap-3"
   aria-labelledby="collect-config"
 >
   <h2 id="collect-config" class="text-lg font-medium">Session</h2>
-  <SourceDiscovery />
+  <div
+    class="flex flex-col gap-3 rounded-xl border border-border bg-surface-raised p-4"
+  >
+    <SourceDiscovery />
+  </div>
   {#if preferencesWarning}
     <p class="text-sm text-text-muted" role="note">{preferencesWarning}</p>
   {/if}
-  <div class="grid gap-3 @[32rem]/session:grid-cols-2">
-    <Field id="sample-bits" label={copy.sampleBits}>
-      <input
-        id="sample-bits"
-        class="w-full rounded-md border border-border bg-surface px-2 py-1"
-        type="number"
-        min="8"
-        step="8"
-        value={bits}
-        disabled={!controls.configure.enabled || submitting}
-        aria-describedby={lockNote}
-        oninput={(event) => {
-          bitsEdited = true;
-          bits = event.currentTarget.value;
-        }}
-      />
-    </Field>
-    <Field id="sample-interval" label={copy.sampleInterval}>
-      <input
-        id="sample-interval"
-        class="w-full rounded-md border border-border bg-surface px-2 py-1"
-        type="number"
-        min="1"
-        step="1"
-        value={interval}
-        disabled={!controls.configure.enabled || submitting}
-        aria-describedby={lockNote}
-        oninput={(event) => {
-          intervalEdited = true;
-          interval = event.currentTarget.value;
-        }}
-      />
+  <div
+    class="flex flex-col gap-3 rounded-xl border border-border bg-surface-raised p-4"
+  >
+    <h3 class="text-sm font-medium">Sampling</h3>
+    <div class="grid gap-3 @[32rem]/session:grid-cols-2">
+      <Field id="sample-bits" label={copy.sampleBits}>
+        <input
+          id="sample-bits"
+          class="w-full rounded-md border border-border bg-surface px-2 py-1"
+          type="number"
+          min="8"
+          step="8"
+          value={bits}
+          disabled={!controls.configure.enabled || submitting}
+          aria-describedby={lockNote}
+          oninput={(event) => {
+            bitsEdited = true;
+            bits = event.currentTarget.value;
+          }}
+        />
+      </Field>
+      <Field id="sample-interval" label={copy.sampleInterval}>
+        <input
+          id="sample-interval"
+          class="w-full rounded-md border border-border bg-surface px-2 py-1"
+          type="number"
+          min="1"
+          step="1"
+          value={interval}
+          disabled={!controls.configure.enabled || submitting}
+          aria-describedby={lockNote}
+          oninput={(event) => {
+            intervalEdited = true;
+            interval = event.currentTarget.value;
+          }}
+        />
+      </Field>
+    </div>
+    {#if controls.showFold}
+      <Field id="fold" label={copy.fold.label}>
+        <select
+          id="fold"
+          class="w-full rounded-md border border-border bg-surface px-2 py-1"
+          value={collection.fold ?? 0}
+          disabled={!controls.configure.enabled || submitting}
+          aria-describedby={lockNote}
+          onchange={onFoldChange}
+        >
+          {#each FOLD_OPTIONS as option (option.value)}
+            <option value={option.value}>{option.label}</option>
+          {/each}
+        </select>
+      </Field>
+    {/if}
+  </div>
+  <div
+    class="flex flex-col gap-3 rounded-xl border border-border bg-surface-raised p-4"
+  >
+    <Field
+      id="output-root"
+      label={copy.outputRoot}
+      hint={collection.outputRootLabel ?? copy.noOutputFolder}
+      group
+    >
+      <Button
+        disabled={!controls.chooseFolder.enabled}
+        disabledReason={controls.chooseFolder.reason}
+        describedBy={lockNote}
+        onclick={() => appState.chooseOutputFolder()}
+      >
+        <Icon name="folder" />
+        {copy.chooseFolder}
+      </Button>
+      <Button
+        disabled={!controls.openCollectionWorkingFolder.enabled}
+        disabledReason={controls.openCollectionWorkingFolder.reason}
+        describedBy={lockNote}
+        onclick={() => appState.openCollectionWorkingFolder()}
+      >
+        {copy.openWorkingFolder}
+      </Button>
     </Field>
   </div>
-  {#if controls.showFold}
-    <Field id="fold" label={copy.fold.label}>
-      <select
-        id="fold"
-        class="w-full rounded-md border border-border bg-surface px-2 py-1"
-        value={collection.fold ?? 0}
-        disabled={!controls.configure.enabled || submitting}
-        aria-describedby={lockNote}
-        onchange={onFoldChange}
-      >
-        {#each FOLD_OPTIONS as option (option.value)}
-          <option value={option.value}>{option.label}</option>
-        {/each}
-      </select>
-    </Field>
-  {/if}
-  <Field
-    id="output-root"
-    label={copy.outputRoot}
-    hint={collection.outputRootLabel ?? copy.noOutputFolder}
-    group
+  <div
+    class="sticky bottom-0 [&_button]:scroll-mb-0! flex flex-col gap-2 bg-surface py-2"
   >
-    <Button
-      disabled={!controls.chooseFolder.enabled}
-      disabledReason={controls.chooseFolder.reason}
-      describedBy={lockNote}
-      onclick={() => appState.chooseOutputFolder()}
-    >
-      {copy.chooseFolder}
-    </Button>
-    <Button
-      disabled={!controls.openCollectionWorkingFolder.enabled}
-      disabledReason={controls.openCollectionWorkingFolder.reason}
-      describedBy={lockNote}
-      onclick={() => appState.openCollectionWorkingFolder()}
-    >
-      {copy.openWorkingFolder}
-    </Button>
-  </Field>
-  <CollectionControls onStart={start} {submitting} />
+    <CollectionControls onStart={start} {submitting} />
+  </div>
   <SessionSummary />
 </section>
 

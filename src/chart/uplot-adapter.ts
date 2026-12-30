@@ -64,7 +64,7 @@ function referenceLinesPlugin(
           }
           const zero = cssColor(target, '--color-chart-zero', '#4a5a70');
           const ref = cssColor(target, '--color-chart-ref', '#b54708');
-          const surface = cssColor(target, '--color-surface', '#ffffff');
+          const surface = cssColor(target, '--color-surface-raised', '#ffffff');
           const px = uPlot.pxRatio;
           ctx.save();
           ctx.beginPath();

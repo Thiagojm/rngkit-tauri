@@ -2,6 +2,7 @@
   import { copy } from '../../copy';
   import { appState } from '../../state/app-state.svelte';
   import Button from '../ui/Button.svelte';
+  import Icon from '../ui/Icon.svelte';
 
   let {
     onStart,
@@ -14,16 +15,19 @@
 {#if controls.showStart}
   <Button
     variant="primary"
+    wide
     disabled={!controls.start.enabled || submitting}
     disabledReason={controls.start.reason}
     onclick={onStart}
   >
+    <Icon name="play" />
     {copy.start}
   </Button>
 {/if}
 {#if controls.showStop}
   <Button
     variant="stop"
+    wide
     disabled={!controls.stop.enabled}
     disabledReason={controls.stop.reason}
     onclick={() => appState.stopCollection()}

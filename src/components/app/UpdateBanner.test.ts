@@ -3,10 +3,10 @@ import { fireEvent, render, screen } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { copy } from '../../copy';
 import type { AppSnapshot } from '../../ipc/types';
-import HelpPage from '../../pages/HelpPage.svelte';
 import { appState } from '../../state/app-state.svelte';
 import { MOCK_SCENARIOS, type ScenarioId } from '../../state/mock-scenarios';
 import UpdateBanner from './UpdateBanner.svelte';
+import UpdateControl from './UpdateControl.svelte';
 
 type Update = AppSnapshot['update'];
 
@@ -82,16 +82,16 @@ describe('update check', () => {
   it('stays silent when the startup check fails', async () => {
     answers.check_for_update = withUpdate('checkFailed');
     render(UpdateBanner);
-    render(HelpPage);
+    render(UpdateControl);
     await appState.checkForUpdate();
     expect(screen.queryByTestId('update-banner')).toBeNull();
     expect(screen.queryByText(copy.update.checkFailed)).toBeNull();
   });
 
-  it('reports the result of a check from Help', async () => {
+  it('reports the result of a check from the menu', async () => {
     appState.reconcile(withUpdate('upToDate'));
     answers.check_for_update = withUpdate('checkFailed');
-    render(HelpPage);
+    render(UpdateControl);
     expect(screen.getByText(copy.update.upToDate)).toBeTruthy();
     await fireEvent.click(button(copy.update.check));
     expect(await screen.findByText(copy.update.checkFailed)).toBeTruthy();
@@ -105,9 +105,21 @@ describe('update check', () => {
     expect(await screen.findByTestId('update-banner')).toBeTruthy();
   });
 
+  it('leads from the menu to a banner hidden with Later, without installing', async () => {
+    appState.updateDismissed = true;
+    render(UpdateBanner);
+    render(UpdateControl);
+    expect(
+      screen.queryByRole('button', { name: copy.update.check }),
+    ).toBeNull();
+    await fireEvent.click(button(copy.update.show('0.2.1')));
+    expect(document.activeElement).toBe(screen.getByTestId('update-banner'));
+    expect(appState.snapshot.update.phase).toBe('available');
+  });
+
   it('cannot run in a build that is not installed', () => {
     appState.reconcile(withUpdate('idle'));
-    render(HelpPage);
+    render(UpdateControl);
     expect(button(copy.update.check).disabled).toBe(true);
     expect(screen.getByText(copy.update.unsupported)).toBeTruthy();
   });

@@ -42,6 +42,27 @@ describe('theme contrast', () => {
     expect(contrast('#f97066', '#101826')).toBeGreaterThanOrEqual(4.5);
   });
 
+  it('meets 4.5:1 on cards and on the selected menu item', () => {
+    const light = ['#152033', '#4a5a70', '#1b7f46', '#1d6fd8', '#b42318'];
+    const dark = ['#e8eef5', '#9aabc0', '#3dd68c', '#6ea8f0', '#f97066'];
+    for (const [colors, raised, soft, link] of [
+      [light, '#ffffff', '#e3eefb', '#1557ab'],
+      [dark, '#162032', '#1d3150', '#8cbcf5'],
+    ] as const) {
+      for (const color of colors) {
+        expect(contrast(color, raised)).toBeGreaterThanOrEqual(4.5);
+      }
+      // Body and muted text also sit on the update banner.
+      for (const color of [link, colors[0], colors[1]]) {
+        expect(contrast(color, soft)).toBeGreaterThanOrEqual(4.5);
+      }
+      expect(themeCss).toContain(`--color-surface-raised: ${raised};`);
+      expect(themeCss).toContain(`--color-action-soft: ${soft};`);
+    }
+    expect(contrast('#4a5a70', '#e8eef5')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('#9aabc0', '#1f2b40')).toBeGreaterThanOrEqual(4.5);
+  });
+
   it('keeps Stop text readable on its normal and hover backgrounds', () => {
     // Light: inverse surface #152033 / hover #2a3a54 with #f4f7fb text.
     expect(contrast('#f4f7fb', '#152033')).toBeGreaterThanOrEqual(4.5);

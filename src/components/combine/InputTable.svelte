@@ -82,7 +82,10 @@
   <p class="text-sm text-text-muted">{copy.noCombineInputs}</p>
 {:else}
   <div
-    class="min-w-0 overflow-x-auto"
+    class={[
+      'min-w-0 overflow-x-auto',
+      wide && 'rounded-xl border border-border bg-surface-raised px-2',
+    ]}
     bind:this={inputList}
     bind:clientWidth={width}
     data-testid="combine-inputs"
@@ -90,7 +93,9 @@
     {#if !wide}
       <ol class="flex flex-col gap-2" aria-label={caption}>
         {#each combine.inputs as row (row.inputId)}
-          <li class="rounded-md border border-border p-3 text-sm">
+          <li
+            class="rounded-xl border border-border bg-surface-raised p-3 text-sm"
+          >
             <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <span class="text-text-muted">#{row.ordinal}</span>
               <span class="min-w-0 flex-1 break-all font-mono">

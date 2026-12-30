@@ -120,8 +120,8 @@ From 0.2.0 on, an installed RngKit checks for a newer version when it opens and
 shows a notice. Nothing is downloaded until you select **Update now**, which is
 unavailable while a session or file job is running. RngKit then closes, installs
 the update, and opens again; your settings and recordings are kept. On Linux,
-the system asks for an administrator password. You can also use **Help → Version
-and updates → Check for updates**.
+the system asks for an administrator password. You can also select
+**Check for updates** at the bottom of the menu (in 0.2.0, it is in Help).
 
 The check asks GitHub for one public file, so GitHub sees your IP address, as
 with any download. RngKit sends no session data. Without internet, it works

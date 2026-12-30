@@ -2,6 +2,8 @@
   import { copy } from '../../copy';
   import { appState } from '../../state/app-state.svelte';
   import { DESTINATIONS } from '../../state/types';
+  import Icon from '../ui/Icon.svelte';
+  import UpdateControl from './UpdateControl.svelte';
 
   const items = DESTINATIONS.map((id) => ({
     id,
@@ -10,24 +12,33 @@
 </script>
 
 <nav
-  class="w-36 shrink-0 border-r border-border bg-surface-muted px-2 py-4 narrow:w-44"
+  class="flex w-36 shrink-0 flex-col border-r border-border bg-surface-raised px-2 narrow:w-44"
   aria-label={copy.primaryNav}
 >
-  <ul class="flex flex-col gap-1">
+  <ul class="sticky top-0 flex flex-col gap-1 py-4">
     {#each items as item (item.id)}
       <li>
         <button
           type="button"
           class={[
-            'w-full rounded-md px-3 py-2 text-left text-sm font-medium text-text hover:bg-surface',
-            appState.destination === item.id && 'bg-surface',
+            'flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm font-medium',
+            appState.destination === item.id
+              ? 'bg-action-soft text-action-hover'
+              : 'text-text-muted hover:bg-surface-muted hover:text-text',
           ]}
           aria-current={appState.destination === item.id ? 'page' : undefined}
-          onclick={() => appState.showDestination(item.id)}
+          onclick={() => {
+            appState.showDestination(item.id);
+            document.documentElement.scrollTop = 0;
+          }}
         >
+          <Icon name={item.id} />
           {item.label}
         </button>
       </li>
     {/each}
   </ul>
+  <div class="sticky bottom-0 mt-auto bg-surface-raised pb-3">
+    <UpdateControl />
+  </div>
 </nav>

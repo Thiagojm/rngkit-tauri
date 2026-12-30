@@ -2,6 +2,7 @@
   import Button from '../ui/Button.svelte';
   import { copy } from '../../copy';
   import { appState } from '../../state/app-state.svelte';
+  import Icon from '../ui/Icon.svelte';
   import SourceCandidate from './SourceCandidate.svelte';
 
   const collection = $derived(appState.snapshot.collection);
@@ -16,6 +17,7 @@
     describedBy={locked ? 'session-lock-note' : 'refresh-reason'}
     onclick={() => void appState.refreshSources()}
   >
+    <Icon name="refresh" />
     {copy.refreshSources}
   </Button>
   <button
@@ -43,7 +45,7 @@
   disabled={locked}
   aria-describedby={locked ? 'session-lock-note' : undefined}
 >
-  <legend class="text-sm font-medium">{copy.entropySource}</legend>
+  <legend class="mb-2 text-sm font-medium">{copy.entropySource}</legend>
   {#if collection.candidates.length === 0}
     <p class="text-sm text-text-muted">{copy.noSources}</p>
   {:else}

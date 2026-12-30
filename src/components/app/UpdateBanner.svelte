@@ -23,7 +23,9 @@
 
 {#if update.availableVersion && !appState.updateDismissed}
   <section
-    class="flex flex-wrap items-start gap-x-6 gap-y-3 border-b border-border bg-surface-muted px-4 py-3"
+    id="update-banner"
+    tabindex="-1"
+    class="flex flex-wrap items-start gap-x-6 gap-y-3 border-b border-border bg-action-soft px-4 py-3"
     aria-label={copy.update.region}
     data-testid="update-banner"
   >

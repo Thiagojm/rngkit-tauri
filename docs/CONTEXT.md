@@ -34,18 +34,20 @@ RngKit is a Windows-first Tauri 2 + Svelte 5 desktop app that collects fixed-siz
 - The updater requires a signature for the exact version; the public key is in `tauri.conf.json`. The private key exists only in GitHub secrets and the user's copy: losing it ends updates for installed apps. Never read or request it.
 - `createUpdaterArtifacts` stays `false`; only the draft job of `release.yml` signs, so branch builds need no key.
 - A release that adds a `.deb` dependency cannot reach users through the updater (`dpkg -i` does not install dependencies).
+- The app icon source is `public/favicon.svg`; after editing it, run `npx tauri icon` to a temporary folder and copy only the files already in `src-tauri/icons`.
+- The menu shows "Update to X", which only opens the banner: installing closes the app, so it needs the banner's own button.
 - NSIS is per-user and downloads WebView2 if missing, to keep the installer small.
 - `release.yml` packages only on `v*` tags or manual dispatch, after versions agree and CI passed on the exact SHA; tags create a draft. Publishing a stable draft offers it to every installed app.
 - TrueRNGpro, RngKitPSG v2, multi-source, and statistical inference are non-goals for now.
 
 ## Where we are
 
-v0.2.0 is the first version with the updater; its [plan](plans/2026-12-29-auto-update-plan.md) records what was tested. 0.1.0 cannot update itself.
+v0.2.0 is the first version with the updater; its [plan](plans/2026-12-29-auto-update-plan.md) records what was tested. 0.1.0 cannot update itself. The redesigned interface and the new icon are on `main`, not released.
 
 ## Next
 
 1. The user installs 0.2.0 by hand on Ubuntu (Windows is done); the next release is the first real update.
-2. Redesign the front end to be prettier and friendlier (needs design).
+2. The user checks the redesign in the native window, then approves the next release (0.3.0).
 
 Pending tests:
 - Updating on Linux (password prompt, install, reopen) and updating from a real GitHub release.

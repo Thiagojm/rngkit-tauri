@@ -38,11 +38,14 @@
 </a>
 <div class="flex min-h-svh flex-col bg-surface text-text">
   <header
-    class="flex flex-wrap items-center gap-3 border-b border-border px-4 py-3"
+    class="flex flex-wrap items-center gap-3 border-b border-border bg-surface-raised px-4 py-3"
   >
+    <img src="/favicon.svg" alt="" class="size-8" />
     <p class="text-lg font-semibold tracking-tight">{copy.product}</p>
     <p
-      class="text-sm {statusTone(appState.snapshot.collection.state)}"
+      class="rounded-full border border-border px-3 py-1 text-sm font-medium {statusTone(
+        appState.snapshot.collection.state,
+      )}"
       aria-live="polite"
     >
       {copy.status}: {appState.snapshot.collection.statusLabel}
@@ -71,8 +74,7 @@
     <Navigation />
     <main
       id="main-content"
-      class="min-w-0 flex-1 overflow-auto py-4 lg:px-6 {appState.destination ===
-      'collect'
+      class="min-w-0 flex-1 py-4 lg:px-6 {appState.destination === 'collect'
         ? 'px-2'
         : 'px-4'}"
       tabindex="-1"
